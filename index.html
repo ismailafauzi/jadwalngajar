@@ -10,7 +10,11 @@
   <meta name="apple-mobile-web-app-title" content="jadwaluna" />
   <title>jadwaluna — Pembagian Jadwal Mengajar Guru</title>
 
-  <link id="faviconSvg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231d5245'/%3E%3Cstop offset='100%25' stop-color='%2311332a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23bg)'/%3E%3Crect x='24' y='30' width='80' height='74' rx='14' fill='%23fbf9f3' stroke='%23c5a44e' stroke-width='3'/%3E%3Cpath d='M24 44a14 14 0 0 1 14-14h52a14 14 0 0 1 14 14v14H24z' fill='%23143d33'/%3E%3C/svg%3E" />
+  <!-- Ikon Halaman, iOS & PWA Manifest (menggunakan file PNG di root GitHub/Vercel) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/icon-192.png?v=albashiroh2" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=albashiroh2" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=albashiroh2" />
+  <link rel="manifest" href="/manifest.webmanifest?v=albashiroh2" />
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -56,6 +60,7 @@
 
     #appLoader { position: fixed; inset: 0; z-index: 9999; background: linear-gradient(145deg, #0f2e26 0%, #143d33 60%, #1f5749 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #fff; transition: opacity 0.45s ease, visibility 0.45s ease; }
     #appLoader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; border: 3px solid var(--kop-gold-light); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35); }
     .loader-title { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
     .loader-title span { color: var(--kop-gold-light); }
     .loader-bar { width: 180px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.18); overflow: hidden; }
@@ -66,7 +71,7 @@
     .topbar { position: sticky; top: 0; z-index: 40; background: linear-gradient(135deg, #0f2e26, var(--kop-green)); color: #fff; border-bottom: 3px solid var(--kop-gold); }
     .topbar-inner { max-width: 1440px; margin: 0 auto; padding: 13px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-badge { width: 44px; height: 44px; border-radius: 12px; background: var(--kop-cream); border: 2px solid var(--kop-gold); display: grid; place-items: center; color: var(--kop-green); font-weight: 900; font-size: 18px; }
+    .brand-icon { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid var(--kop-gold-light); background: var(--kop-cream); display: block; flex: 0 0 auto; }
     .brand-title { margin: 0; font-size: clamp(18px, 2.2vw, 22px); font-weight: 800; letter-spacing: -0.02em; }
     .brand-title span { color: var(--kop-gold-light); margin-left: 3px; }
     .brand-sub { margin: 2px 0 0; font-size: 12px; color: #dce8e3; }
@@ -117,30 +122,10 @@
       margin-bottom: 8px;
       overflow: hidden;
     }
-    .kop-banner::before {
-      content: "";
-      position: absolute;
-      inset: 5px 0 auto 0;
-      height: 1.5px;
-      background: var(--kop-gold);
-    }
-    .kop-banner::after {
-      content: "";
-      position: absolute;
-      inset: auto 0 5px 0;
-      height: 1.5px;
-      background: var(--kop-gold);
-    }
-    .kop-inner {
-      display: grid;
-      grid-template-columns: 92px 1fr;
-      align-items: center;
-      gap: 14px;
-      padding: 10px 16px;
-      position: relative;
-      z-index: 1;
-    }
-    .kop-logo { width: 82px; height: 82px; display: block; }
+    .kop-banner::before { content: ""; position: absolute; inset: 5px 0 auto 0; height: 1.5px; background: var(--kop-gold); }
+    .kop-banner::after { content: ""; position: absolute; inset: auto 0 5px 0; height: 1.5px; background: var(--kop-gold); }
+    .kop-inner { display: grid; grid-template-columns: 94px 1fr; align-items: center; gap: 14px; padding: 10px 16px; position: relative; z-index: 1; }
+    .kop-logo { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 2px solid var(--kop-gold); display: block; background: #fff; }
     .kop-text { text-align: center; color: var(--kop-green); }
     .kop-ornament { font-size: 10px; color: var(--kop-gold); letter-spacing: 2px; line-height: 1; }
     .kop-title { margin: 2px 0 0; font-family: Georgia, "Times New Roman", serif; font-size: 20px; font-weight: 700; letter-spacing: 0.04em; color: var(--kop-green); line-height: 1.08; }
@@ -152,24 +137,9 @@
     .kop-banner.has-custom .kop-inner { display: none; }
     .kop-banner.has-custom .kop-custom-img { display: block; margin: 6px auto; }
 
-    .kop-preview-box {
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      overflow: hidden;
-      margin-bottom: 14px;
-      background: var(--kop-cream);
-    }
+    .kop-preview-box { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 14px; background: var(--kop-cream); }
     .kop-preview-box .kop-banner { display: block; margin-bottom: 0; }
-    .kop-meta-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 12px;
-      color: var(--ink-muted);
-      margin-bottom: 12px;
-    }
+    .kop-meta-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--ink-muted); margin-bottom: 12px; }
 
     .recap-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 10px; margin-bottom: 16px; }
     .recap-item { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; text-align: center; }
@@ -256,6 +226,7 @@
 </head>
 <body>
   <div id="appLoader">
+    <img class="loader-img" src="/icon-192.png?v=albashiroh2" alt="Logo jadwaluna" />
     <div class="loader-title">jadwaluna<span>✓</span></div>
     <div class="loader-bar"></div>
     <div class="loader-sub">Menyiapkan jadwal mengajar...</div>
@@ -264,7 +235,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-badge">ب</div>
+        <img class="brand-icon" src="/icon-192.png?v=albashiroh2" alt="Logo jadwaluna" />
         <div>
           <h1 class="brand-title">jadwaluna<span>✓</span></h1>
           <p class="brand-sub">Pondok Pesantren Al-Bashiroh Purwakarta · Senin–Sabtu</p>
@@ -313,7 +284,7 @@
         <div class="card-body">
           <div class="kop-meta-bar">
             <span>Tema cetak mengikuti kop <strong>Pondok Pesantren Al-Bashiroh Purwakarta</strong> (Hijau Pinus &amp; Emas)</span>
-            <span id="kopStatusText">Menggunakan kop vektor bawaan</span>
+            <span id="kopStatusText">Menggunakan logo /icon-192.png</span>
           </div>
 
           <div class="kop-preview-box">
@@ -412,31 +383,16 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-    const CACHE_KEY = "jadwaluna_cache_kop_v1";
+    const CACHE_KEY = "jadwaluna_cache_kop_v2";
     const KOP_IMG_KEY = "jadwaluna_kop_img_v1";
+    const ICON_192 = "/icon-192.png?v=albashiroh2";
     const SEED = { periodsPerDay: 8, guru: [], kelas: [], kebutuhan: [], jadwal: [] };
-
-    const KOP_SVG_LOGO = `
-      <svg class="kop-logo" viewBox="0 0 140 140" aria-hidden="true">
-        <circle cx="70" cy="70" r="65" fill="#143d33" />
-        <circle cx="70" cy="70" r="61" fill="#fbf6e6" stroke="#b08d38" stroke-width="3" />
-        <circle cx="70" cy="70" r="55" fill="none" stroke="#143d33" stroke-width="1.5" />
-        <rect x="44" y="42" width="6" height="44" rx="2" fill="#143d33" />
-        <rect x="54" y="34" width="6" height="52" rx="2" fill="#143d33" />
-        <polygon points="70,22 86,38 86,86 76,86 76,42 70,36 64,42 64,86 54,86 54,38" fill="#143d33" />
-        <polygon points="70,39 74,45 74,84 66,84 66,45" fill="#b08d38" />
-        <rect x="80" y="42" width="6" height="44" rx="2" fill="#143d33" />
-        <rect x="90" y="48" width="6" height="38" rx="2" fill="#143d33" />
-        <text x="70" y="103" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="700" fill="#143d33">البصيرة</text>
-        <text x="70" y="116" text-anchor="middle" font-size="7.2" font-weight="700" fill="#8b6b22">لتدبر القرآن الكريم</text>
-      </svg>
-    `;
 
     function kopHtml(customImg) {
       return `
         <img class="kop-custom-img" src="${customImg || ""}" alt="Kop Pondok Pesantren Al-Bashiroh" />
         <div class="kop-inner">
-          ${KOP_SVG_LOGO}
+          <img class="kop-logo" src="${ICON_192}" alt="Logo Pondok Pesantren Al-Bashiroh" />
           <div class="kop-text">
             <div class="kop-ornament">✦ ❖ ✦</div>
             <div class="kop-title">JADWAL PELAJARAN</div>
@@ -453,12 +409,13 @@
     }
 
     function renderKop() {
-      const img = localStorage.getItem(KOP_IMG_KEY) || "";
+      const img = (localStorage.getItem(KOP_IMG_KEY) || "").trim();
+      const hasImg = img.startsWith("data:image/") || img.startsWith("http");
       [kopPreview, kopPrint].forEach(el => {
-        el.innerHTML = kopHtml(img);
-        el.classList.toggle("has-custom", Boolean(img));
+        el.innerHTML = kopHtml(hasImg ? img : "");
+        el.classList.toggle("has-custom", hasImg);
       });
-      kopStatusText.textContent = img ? "Menggunakan gambar kop kustom" : "Menggunakan kop vektor bawaan";
+      kopStatusText.textContent = hasImg ? "Menggunakan gambar kop kustom" : "Menggunakan logo /icon-192.png";
     }
 
     function uploadKopImage(e) {
