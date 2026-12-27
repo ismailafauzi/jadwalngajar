@@ -545,7 +545,7 @@
       <div class="kpi">
         <div class="kpi-label">Guru Aktif</div>
         <div class="kpi-val" id="kpiGuru">0</div>
-        <div class="kpi-sub" id="kpiGuruSub">0 JP/pekan</div>
+        <div class="kpi-sub" id="kpiGuruSub">0 JP terjadwal</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Rombel / Kelas</div>
@@ -599,7 +599,7 @@
       </div>
 
       <div class="card no-print">
-        <div class="card-head"><h2>Rekap Beban Mengajar per Guru (Per Hari &amp; Per Pekan)</h2></div>
+        <div class="card-head"><h2>Rekap Jadwal per Guru (Per Hari &amp; Per Pekan)</h2></div>
         <div class="table-scroll">
           <table>
             <thead>
@@ -616,6 +616,44 @@
               </tr>
             </thead>
             <tbody id="rekapGuruBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <div class="card-head"><h2>Rekap Jadwal per Kelas (Per Hari &amp; Per Pekan)</h2></div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Kelas</th>
+                <th>Sen</th>
+                <th>Sel</th>
+                <th>Rab</th>
+                <th>Kam</th>
+                <th>Jum</th>
+                <th>Sab</th>
+                <th>Total / Pekan</th>
+              </tr>
+            </thead>
+            <tbody id="rekapKelasBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <div class="card-head"><h2>Daftar Pelajaran &amp; Guru Pengampu (Semua Kelas)</h2></div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Kelas</th>
+                <th>Mata Pelajaran</th>
+                <th>JP / Pekan</th>
+                <th>Guru Pengampu (Terjadwal / Kandidat)</th>
+              </tr>
+            </thead>
+            <tbody id="mappingKelasBody"></tbody>
           </table>
         </div>
       </div>
@@ -808,7 +846,7 @@
 
     if ("serviceWorker" in navigator) {
       const swCode = `
-        const CACHE = 'jadwaluna-inline-v2';
+        const CACHE = 'jadwaluna-inline-v3';
         self.addEventListener('install', () => self.skipWaiting());
         self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
         self.addEventListener('fetch', (e) => {
@@ -858,7 +896,7 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-    const CACHE_KEY = "jadwaluna_cache_v2";
+    const CACHE_KEY = "jadwaluna_cache_v3";
 
     const SEED = {
       periodsPerDay: 8,
@@ -930,7 +968,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(notify._t);
-      notify._t = setTimeout(() => el.classList.remove("show"), 3000);
+      notify._t = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
     function esc(v) {
@@ -939,7 +977,6 @@
       }[c]));
     }
 
-    // Render multi-day avoid chips
     function renderAvoidChips(selected = []) {
       const set = new Set(parseAvoidDays(selected).map(d => d.toLowerCase()));
       avoidChips.innerHTML = DAYS.map(d => {
@@ -1132,7 +1169,7 @@
       try { await sb.from("kebutuhan_jam").delete().eq("id_kelas", idKelas).eq("mapel", mapel); notify("Kebutuhan dihapus."); } catch (_) {}
     }
 
-    // Solver (tanpa batas JP/hari, multi hari hindari, Senin-Sabtu)
+    // Solver (Senin-Sabtu, multi hari hindari, + fallback agar tidak 0 semua)
     function shuffle(arr) {
       const a = arr.slice();
       for (let i = a.length - 1; i > 0; i--) {
@@ -1148,19 +1185,32 @@
         return;
       }
 
+      const classIds = new Set(state.kelas.map(k => k.id_kelas));
+      const validReq = state.kebutuhan.filter(r => classIds.has(r.id_kelas));
       const slots = [];
-      state.kebutuhan.forEach(req => {
-        const cands = state.guru.filter(g => g.mapel.toLowerCase() === req.mapel.toLowerCase());
+      let missingMapel = 0;
+
+      validReq.forEach(req => {
+        const cands = state.guru.filter(g => String(g.mapel).trim().toLowerCase() === String(req.mapel).trim().toLowerCase());
         const jp = Math.max(0, Number(req.jam_per_minggu) || 0);
+        if (!cands.length && jp > 0) missingMapel += jp;
         for (let i = 0; i < jp; i++) slots.push({ id_kelas: req.id_kelas, mapel: req.mapel, cands });
       });
+
+      if (!slots.length) {
+        notify("Kebutuhan jam kelas masih kosong.");
+        return;
+      }
+
       slots.sort((a, b) => a.cands.length - b.cands.length);
 
       let periods = Math.max(1, Number(state.periodsPerDay) || 8);
-      const maxNeededPeriod = state.jadwal.reduce((m, r) => Math.max(m, Number(r.jam_ke) || 0), 0);
-      const requiredPerClass = Math.ceil(slots.length / Math.max(1, state.kelas.length) / DAYS.length);
-      if (periods * DAYS.length < Math.ceil(slots.length / Math.max(1, state.kelas.length))) {
-        periods = Math.max(periods, requiredPerClass, maxNeededPeriod);
+      const maxSlotsPerClass = Math.max(
+        1,
+        ...state.kelas.map(k => state.kebutuhan.filter(b => b.id_kelas === k.id_kelas).reduce((a, b) => a + (Number(b.jam_per_minggu) || 0), 0))
+      );
+      if (periods * DAYS.length < maxSlotsPerClass) {
+        periods = Math.ceil(maxSlotsPerClass / DAYS.length);
         state.periodsPerDay = periods;
         periodsPerDay.value = periods;
       }
@@ -1174,38 +1224,81 @@
       });
 
       let iter = 0;
-      const maxIter = Math.max(80000, slots.length * 400);
+      const maxIter = Math.max(120000, slots.length * 600);
+      const placed = new Array(slots.length).fill(false);
+
+      function canPlace(s, d, p, g, strictAvoid, strictDaily) {
+        if (grid[s.id_kelas][d][p]) return false;
+        if (busy[g.id_guru][d][p]) return false;
+        if (strictAvoid) {
+          const avoidSet = new Set(parseAvoidDays(g.hari_hindari).map(x => x.toLowerCase()));
+          if (avoidSet.has(DAYS[d].toLowerCase())) return false;
+        }
+        if (strictDaily) {
+          const cap = Math.max(1, Number(g.max_jam_hari) || 6);
+          if (daily[g.id_guru][d] >= cap) return false;
+        }
+        return true;
+      }
 
       function solve(idx) {
         if (idx === slots.length) return true;
         if (iter++ > maxIter) return false;
         const s = slots[idx];
-        if (!s.cands.length || !grid[s.id_kelas]) return false;
+        if (!s.cands.length || !grid[s.id_kelas]) return solve(idx + 1);
 
         for (const d of shuffle(DAYS.map((_, i) => i))) {
-          const day = DAYS[d].toLowerCase();
           for (let p = 0; p < periods; p++) {
             if (grid[s.id_kelas][d][p]) continue;
             for (const g of shuffle(s.cands)) {
-              const avoidSet = new Set(parseAvoidDays(g.hari_hindari).map(x => x.toLowerCase()));
-              if (avoidSet.has(day)) continue;
-              if (busy[g.id_guru][d][p]) continue;
-              if (daily[g.id_guru][d] >= (Math.max(1, Number(g.max_jam_hari) || 6))) continue;
-
+              if (!canPlace(s, d, p, g, true, true)) continue;
               grid[s.id_kelas][d][p] = { mapel: s.mapel, g };
               busy[g.id_guru][d][p] = true;
               daily[g.id_guru][d]++;
+              placed[idx] = true;
               if (solve(idx + 1)) return true;
               grid[s.id_kelas][d][p] = null;
               busy[g.id_guru][d][p] = false;
               daily[g.id_guru][d]--;
+              placed[idx] = false;
             }
           }
         }
         return false;
       }
 
-      const ok = solve(0);
+      const fullOk = solve(0);
+
+      // Fallback agar slot yang belum terisi tetap terpasang tanpa bentrok guru/kelas
+      let fallbackUsed = 0;
+      if (!fullOk) {
+        for (let i = 0; i < slots.length; i++) {
+          const s = slots[i];
+          if (!s.cands.length || !grid[s.id_kelas]) continue;
+          const already = Object.values(grid[s.id_kelas]).some(dayArr => dayArr.some(c => c && c.mapel === s.mapel && c._slotIdx === i));
+          if (already) continue;
+
+          let done = false;
+          const modes = [[true, false], [false, true], [false, false]];
+          for (const [sa, sd] of modes) {
+            for (let d = 0; d < DAYS.length && !done; d++) {
+              for (let p = 0; p < periods && !done; p++) {
+                for (const g of s.cands) {
+                  if (canPlace(s, d, p, g, sa, sd)) {
+                    grid[s.id_kelas][d][p] = { mapel: s.mapel, g, _slotIdx: i };
+                    busy[g.id_guru][d][p] = true;
+                    daily[g.id_guru][d]++;
+                    fallbackUsed++;
+                    done = true;
+                    break;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
       const classMap = Object.fromEntries(state.kelas.map(k => [k.id_kelas, k.nama_kelas]));
       const out = [];
       Object.keys(grid).forEach(kId => {
@@ -1223,6 +1316,7 @@
 
       state.jadwal = out;
       saveCache(); render();
+
       try {
         await sb.from("jadwal").delete().neq("id", 0);
         if (out.length) {
@@ -1231,7 +1325,15 @@
         }
         setSync(true, "Tersinkron");
       } catch (_) {}
-      notify(ok ? `Jadwal selesai (${out.length}/${slots.length} JP).` : `Sebagian tersusun (${out.length}/${slots.length} JP).`);
+
+      const expected = slots.length - missingMapel;
+      if (fullOk) {
+        notify(`Jadwal lengkap (${out.length}/${slots.length} JP).`);
+      } else if (missingMapel > 0) {
+        notify(`Tersusun ${out.length} JP (${missingMapel} JP belum ada guru mapelnya).`);
+      } else {
+        notify(`Tersusun ${out.length}/${expected} JP (termasuk ${fallbackUsed} slot penyesuaian batas).`);
+      }
     }
 
     function render() {
@@ -1289,7 +1391,7 @@
 
       const classMap = Object.fromEntries(state.kelas.map(k => [k.id_kelas, k.nama_kelas]));
       kebutuhanBody.innerHTML = state.kebutuhan.map(b => {
-        const cands = state.guru.filter(g => g.mapel.toLowerCase() === b.mapel.toLowerCase()).map(g => g.nama_guru);
+        const cands = state.guru.filter(g => String(g.mapel).trim().toLowerCase() === String(b.mapel).trim().toLowerCase()).map(g => g.nama_guru);
         return `
           <tr>
             <td><strong>${esc(classMap[b.id_kelas] || b.id_kelas)}</strong></td>
@@ -1308,6 +1410,8 @@
 
       renderJadwal();
       renderRekapGuru();
+      renderRekapKelas();
+      renderMappingSemuaKelas();
     }
 
     function renderJadwal() {
@@ -1384,6 +1488,60 @@
           <td><span class="badge">${row.total} JP</span></td>
         </tr>
       `).join("") || `<tr><td colspan="9" style="text-align:center;color:#9aa2c2;">Belum ada rekap jadwal.</td></tr>`;
+    }
+
+    function renderRekapKelas() {
+      const perKelas = {};
+      state.kelas.forEach(k => {
+        perKelas[k.id_kelas] = { nama: k.nama_kelas, days: Object.fromEntries(DAYS.map(d => [d, 0])), total: 0 };
+      });
+      state.jadwal.forEach(r => {
+        if (!perKelas[r.id_kelas]) {
+          perKelas[r.id_kelas] = { nama: r.nama_kelas || r.id_kelas, days: Object.fromEntries(DAYS.map(d => [d, 0])), total: 0 };
+        }
+        if (perKelas[r.id_kelas].days[r.hari] !== undefined) perKelas[r.id_kelas].days[r.hari]++;
+        perKelas[r.id_kelas].total++;
+      });
+
+      const rows = Object.values(perKelas);
+      rekapKelasBody.innerHTML = rows.map(row => `
+        <tr>
+          <td><strong>${esc(row.nama)}</strong></td>
+          ${DAYS.map(d => `<td>${row.days[d]}</td>`).join("")}
+          <td><span class="badge">${row.total} JP</span></td>
+        </tr>
+      `).join("") || `<tr><td colspan="8" style="text-align:center;color:#9aa2c2;">Belum ada jadwal kelas.</td></tr>`;
+    }
+
+    function renderMappingSemuaKelas() {
+      const classMap = Object.fromEntries(state.kelas.map(k => [k.id_kelas, k.nama_kelas]));
+      const assignedByKey = {};
+
+      state.jadwal.forEach(r => {
+        const key = `${r.id_kelas}__${String(r.mapel).trim().toLowerCase()}`;
+        assignedByKey[key] = assignedByKey[key] || new Set();
+        if (r.nama_guru) assignedByKey[key].add(r.nama_guru);
+      });
+
+      const rows = state.kebutuhan.map(b => {
+        const key = `${b.id_kelas}__${String(b.mapel).trim().toLowerCase()}`;
+        const scheduledTeachers = assignedByKey[key] ? [...assignedByKey[key]] : [];
+        const candidates = state.guru
+          .filter(g => String(g.mapel).trim().toLowerCase() === String(b.mapel).trim().toLowerCase())
+          .map(g => g.nama_guru);
+        const list = scheduledTeachers.length ? scheduledTeachers : candidates;
+
+        return `
+          <tr>
+            <td><strong>${esc(classMap[b.id_kelas] || b.id_kelas)}</strong></td>
+            <td>${esc(b.mapel)}</td>
+            <td>${esc(b.jam_per_minggu)} JP</td>
+            <td>${list.length ? esc(list.join(", ")) : '<span style="color:#dc2626;">Belum ada guru mapel</span>'}</td>
+          </tr>
+        `;
+      });
+
+      mappingKelasBody.innerHTML = rows.join("") || `<tr><td colspan="4" style="text-align:center;color:#9aa2c2;">Belum ada kebutuhan pelajaran.</td></tr>`;
     }
 
     renderAvoidChips([]);
