@@ -57,7 +57,7 @@
       --shadow-lg: 0 24px 52px -18px rgba(14, 41, 34, 0.35);
     }
     *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); min-height: 100dvh; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); min-height: 100dvh; overflow-x: hidden; }
     #appLoader { position: fixed; inset: 0; z-index: 9999; background: linear-gradient(145deg, #0f2e26, #143d33); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #fff; transition: opacity .4s ease, visibility .4s ease; }
     #appLoader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
     .loader-title { font-size: 26px; font-weight: 800; } .loader-title span { color: var(--kop-gold-light); }
@@ -81,14 +81,14 @@
     .auth-sep { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 
     .topbar { position: sticky; top: 0; z-index: 40; background: linear-gradient(135deg, #0f2e26, var(--kop-green)); color: #fff; border-bottom: 3px solid var(--kop-gold); }
-    .topbar-inner { max-width: 1440px; margin: 0 auto; padding: 13px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .topbar-inner { max-width: 1440px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .brand-title { margin: 0; font-size: 20px; font-weight: 800; } .brand-title span { color: var(--kop-gold-light); }
     .brand-sub { margin: 2px 0 0; font-size: 12px; color: #dce8e3; }
-    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pill { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,.12); border: 1px solid rgba(215,190,120,.38); }
-    .pulse { width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; }
+    .actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+    .pill { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 11px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,.12); border: 1px solid rgba(215,190,120,.38); max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pulse { width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; flex: 0 0 auto; }
     .pulse.ok { background: #34d399; } .pulse.warn { background: #fbbf24; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: var(--radius-sm); border: 1px solid transparent; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: var(--radius-sm); border: 1px solid transparent; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .btn-gold { background: linear-gradient(135deg, #c6a34a, #9a7828); color: #fff; }
     .btn-green { background: var(--kop-green); color: #fff; }
     .btn-ghost { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.22); }
@@ -96,21 +96,21 @@
     .btn-danger { background: var(--danger-bg); color: var(--danger); }
     .btn-sm { height: 32px; padding: 0 11px; font-size: 12px; border-radius: 8px; }
 
-    .shell { max-width: 1440px; margin: 0 auto; padding: 22px 20px 72px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-bottom: 18px; }
-    .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 16px 18px; box-shadow: var(--shadow-sm); }
-    .kpi-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--ink-muted); }
-    .kpi-val { margin-top: 6px; font-size: 28px; font-weight: 800; color: var(--kop-green); }
-    .kpi-sub { font-size: 11.5px; color: var(--kop-gold); font-weight: 600; }
+    .shell { max-width: 1440px; margin: 0 auto; padding: 18px 16px 76px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 14px 16px; box-shadow: var(--shadow-sm); min-width: 0; }
+    .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-muted); line-height: 1.25; }
+    .kpi-val { margin-top: 6px; font-size: 28px; font-weight: 800; color: var(--kop-green); line-height: 1.1; }
+    .kpi-sub { margin-top: 4px; font-size: 11.5px; color: var(--kop-gold); font-weight: 600; }
 
-    .nav-wrap { display: flex; gap: 6px; padding: 6px; margin-bottom: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); overflow-x: auto; }
-    .nav-tab { flex: 1 0 auto; height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-muted); font-weight: 600; cursor: pointer; }
+    .nav-wrap { display: flex; gap: 6px; padding: 6px; margin-bottom: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .nav-tab { flex: 1 0 auto; height: 38px; padding: 0 14px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-muted); font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; }
     .nav-tab.active { background: var(--kop-green); color: #fff; }
     .panel { display: none; } .panel.active { display: block; }
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); margin-bottom: 18px; overflow: hidden; }
-    .card-head { padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); background: var(--surface-2); }
-    .card-head h2 { margin: 0; font-size: 16px; color: var(--kop-green); }
-    .card-body { padding: 20px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); margin-bottom: 16px; overflow: hidden; }
+    .card-head { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+    .card-head h2 { margin: 0; font-size: 15.5px; color: var(--kop-green); }
+    .card-body { padding: 16px 18px; }
 
     .kop-banner { display: none; background: var(--kop-cream); border-top: 5px solid var(--kop-green); border-bottom: 5px solid var(--kop-green); padding: 10px 16px; text-align: center; }
     .kop-preview-box { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 14px; }
@@ -122,15 +122,16 @@
     .kop-pondok { font-family: Georgia, serif; font-size: 12px; font-weight: 700; color: var(--kop-green); }
     .kop-tagline { font-style: italic; font-size: 11px; color: var(--kop-gold); }
 
-    .recap-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 10px; margin-bottom: 16px; }
-    .recap-item { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; }
+    .recap-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 8px; margin-bottom: 14px; }
+    .recap-item { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 6px; text-align: center; font-size: 12px; }
     .recap-item.total { background: var(--kop-green); color: #fff; }
-    .recap-num { font-size: 20px; font-weight: 800; color: var(--kop-green); }
+    .recap-num { font-size: 19px; font-weight: 800; color: var(--kop-green); margin-top: 2px; }
     .recap-item.total .recap-num { color: #fff; }
 
     .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .select, .input { height: 38px; padding: 0 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); }
-    .input-sm { width: 76px; text-align: center; }
+    .controls label { font-size: 12.5px; font-weight: 600; color: var(--ink-muted); display: inline-flex; align-items: center; gap: 6px; }
+    .select, .input { height: 38px; padding: 0 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); font-size: 13px; }
+    .input-sm { width: 72px; text-align: center; }
     .print-dropdown { position: relative; display: inline-block; }
     .print-menu { position: absolute; right: 0; top: calc(100% + 6px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); min-width: 230px; z-index: 60; display: none; overflow: hidden; }
     .print-menu.open { display: block; }
@@ -138,9 +139,10 @@
     .print-menu button { width: 100%; text-align: left; padding: 10px 14px; background: transparent; border: 0; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--kop-green); cursor: pointer; }
     .print-menu button:hover { background: var(--kop-tint); }
 
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(165px,1fr)); gap: 14px; align-items: end; }
-    .field label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: var(--kop-green); margin-bottom: 6px; }
-    .field-tools { display: inline-flex; gap: 6px; font-weight: 600; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(175px,1fr)); gap: 12px; align-items: end; }
+    .span-2 { grid-column: span 2; }
+    .field label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: var(--kop-green); margin-bottom: 6px; flex-wrap: wrap; }
+    .field-tools { display: inline-flex; gap: 8px; font-weight: 600; }
     .link-btn { border: 0; background: transparent; color: var(--kop-gold); font-size: 11px; font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; }
     .field .input, .field .select { width: 100%; }
     .day-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -148,10 +150,10 @@
     .day-chip.active { background: var(--gold-tint); border-color: var(--kop-gold); color: #6e5314; font-weight: 600; }
     .chip-empty { font-size: 12px; color: var(--ink-muted); font-style: italic; }
 
-    .table-scroll { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 820px; }
-    th { background: var(--kop-green); color: #fff; font-size: 12px; padding: 12px 14px; text-align: left; border-bottom: 3px solid var(--kop-gold); }
-    td { padding: 12px 14px; font-size: 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 760px; }
+    th { background: var(--kop-green); color: #fff; font-size: 12px; padding: 11px 13px; text-align: left; border-bottom: 3px solid var(--kop-gold); white-space: nowrap; }
+    td { padding: 11px 13px; font-size: 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
     .slot { background: var(--kop-cream); border: 1px solid #dfd7be; border-left: 3.5px solid var(--kop-green); border-radius: 8px; padding: 6px 8px; margin-bottom: 5px; }
     .slot-title { font-weight: 700; font-size: 12px; color: var(--kop-green); }
     .slot-sub { font-size: 11px; color: #7a5e1d; }
@@ -159,8 +161,29 @@
     .chip-mini, .chip-mapel { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--gold-tint); color: #7e611c; margin: 0 3px 3px 0; }
     .chip-kelas { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--kop-tint); color: var(--kop-green); margin: 0 3px 3px 0; }
     .row-actions { display: flex; gap: 6px; }
-    .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%,16px); background: var(--kop-green); color: #fff; padding: 11px 18px; border-radius: 999px; opacity: 0; transition: .22s ease; z-index: 100; }
+    .toast { position: fixed; left: 50%; bottom: 18px; transform: translate(-50%,16px); background: var(--kop-green); color: #fff; padding: 10px 16px; border-radius: 999px; opacity: 0; transition: .22s ease; z-index: 100; max-width: 92vw; text-align: center; font-size: 13px; }
     .toast.show { opacity: 1; transform: translate(-50%,0); }
+
+    @media (max-width: 768px) {
+      .topbar-inner { padding: 10px 12px; }
+      .brand-title { font-size: 18px; }
+      .brand-sub { font-size: 11px; }
+      .pill { max-width: 165px; font-size: 11px; height: 30px; padding: 0 9px; }
+      .actions .btn-sm { height: 30px; padding: 0 9px; font-size: 11.5px; }
+      .shell { padding: 12px 12px 76px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
+      .kpi { padding: 12px; }
+      .kpi-label { font-size: 10.5px; letter-spacing: .02em; }
+      .kpi-val { font-size: 23px; margin-top: 4px; }
+      .kpi-sub { font-size: 11px; }
+      .card-body { padding: 13px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .span-2 { grid-column: auto; }
+      .recap-grid { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px; }
+      .recap-item.total { grid-column: span 3; }
+      .controls { width: 100%; }
+      .controls .select, .controls .btn { flex: 1 1 auto; }
+    }
 
     @page { size: A4 landscape; margin: 5mm; }
     @media print {
@@ -273,7 +296,7 @@
               <div class="field"><label>Mapel (pisah koma)</label><input class="input" id="gMapel" required /></div>
               <div class="field"><label>Batas Jam / Hari</label><input class="input" type="number" id="gMax" min="1" value="6" required /></div>
               <div class="field"><label>Batas Jam / Pekan</label><input class="input" type="number" id="gMaxPekan" min="1" placeholder="Bebas" /></div>
-              <div class="field" style="grid-column: span 2;">
+              <div class="field span-2">
                 <label>
                   <span>Pilihan Kelas Diampu <small style="color:var(--ink-muted);font-weight:500;">(kosong = semua kelas)</small></span>
                   <span class="field-tools">
@@ -283,7 +306,7 @@
                 </label>
                 <div class="day-chips" id="kelasChips"></div>
               </div>
-              <div class="field" style="grid-column: span 2;"><label>Hari Dihindari</label><div class="day-chips" id="avoidChips"></div></div>
+              <div class="field span-2"><label>Hari Dihindari</label><div class="day-chips" id="avoidChips"></div></div>
               <div><button class="btn btn-gold" type="submit" style="width:100%;">Simpan Guru</button></div>
             </div>
           </form>
@@ -374,6 +397,10 @@
       return m;
     }
 
+    function hasAnyData(s) {
+      return Boolean((s?.guru?.length || 0) + (s?.kelas?.length || 0) + (s?.kebutuhan?.length || 0) + (s?.jadwal?.length || 0));
+    }
+
     function loadCache() {
       try { const r = localStorage.getItem(cacheKey()); if (r) return normalizeState(JSON.parse(r)); } catch (_) {}
       return EMPTY_STATE();
@@ -459,11 +486,11 @@
     function teacherHasSubject(g, m) { const t = String(m || "").trim().toLowerCase(); return parseSubjects(g.mapel).some(s => s.toLowerCase() === t); }
     function teacherHasClass(g, idKelas) {
       const classes = parseClassList(g.kelas_diampu);
-      if (!classes.length) return true; // kosong = bisa mengajar semua kelas
+      if (!classes.length) return true;
       return classes.includes(String(idKelas));
     }
     function setSync(ok, lbl) { syncDot.className = "pulse " + (ok ? "ok" : "warn"); syncLabel.textContent = lbl; }
-    function notify(msg) { toast.textContent = msg; toast.classList.add("show"); clearTimeout(notify._t); notify._t = setTimeout(() => toast.classList.remove("show"), 3000); }
+    function notify(msg) { toast.textContent = msg; toast.classList.add("show"); clearTimeout(notify._t); notify._t = setTimeout(() => toast.classList.remove("show"), 3200); }
     function esc(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
     function printJadwalA4() { printMenu?.classList.remove("open"); renderKop(); window.print(); }
@@ -551,6 +578,7 @@
 
     async function pullData(silent = false) {
       if (!currentUser) { render(); return; }
+      const localBackup = loadCache();
       try {
         const [g, k, b, j] = await Promise.all([
           sb.from("guru").select("*").eq("user_id", currentUser.id),
@@ -558,33 +586,88 @@
           sb.from("kebutuhan_jam").select("*").eq("user_id", currentUser.id),
           sb.from("jadwal").select("*").eq("user_id", currentUser.id)
         ]);
-        if (g.error || k.error || b.error || j.error) throw new Error("Query gagal");
-        state = normalizeState({ periodsPerDay: state.periodsPerDay, guru: g.data, kelas: k.data, kebutuhan: b.data, jadwal: j.data });
-        saveCache(); setSync(true, "Tersinkron");
-        if (!silent) notify("Data akun diperbarui.");
-      } catch (_) { setSync(false, "Lokal"); }
+        const err = g.error || k.error || b.error || j.error;
+        if (err) throw new Error(err.message || "Query gagal");
+
+        const remoteState = normalizeState({
+          periodsPerDay: state.periodsPerDay,
+          guru: g.data || [],
+          kelas: k.data || [],
+          kebutuhan: b.data || [],
+          jadwal: j.data || []
+        });
+
+        // Cegah refresh menimpa data lokal dengan 0 jika cloud masih kosong
+        if (!hasAnyData(remoteState) && hasAnyData(localBackup)) {
+          state = localBackup;
+          setSync(false, "Lokal (Belum Sync)");
+          if (!silent) notify("Cloud masih kosong. Data lokal dipertahankan, klik Sinkronkan.");
+        } else {
+          state = remoteState;
+          saveCache();
+          setSync(true, "Tersinkron");
+          if (!silent) notify("Data akun diperbarui.");
+        }
+      } catch (e) {
+        if (hasAnyData(localBackup)) state = localBackup;
+        setSync(false, "Lokal");
+        if (!silent) notify("Gagal muat cloud: " + e.message);
+      }
       render();
+    }
+
+    async function upsertWithFallback(table, rows, primaryConflict, fallbackConflict) {
+      if (!rows.length) return;
+      let res = await sb.from(table).upsert(rows, { onConflict: primaryConflict });
+      if (res.error && fallbackConflict) {
+        res = await sb.from(table).upsert(rows, { onConflict: fallbackConflict });
+      }
+      if (res.error) throw new Error(`${table}: ${res.error.message}`);
     }
 
     async function pushAll() {
       if (!currentUser) { notify("Masuk akun untuk sinkron ke cloud."); return; }
       const uid = currentUser.id;
+      setSync(false, "Menyimpan...");
       try {
         if (state.guru.length) {
-          await sb.from("guru").upsert(state.guru.map(({ max_jam_pekan, ...g }) => ({
+          const guruRows = state.guru.map(({ max_jam_pekan, ...g }) => ({
             ...g,
             user_id: uid,
             mapel: parseSubjects(g.mapel).join(", "),
             hari_hindari: parseAvoidDays(g.hari_hindari).join(", "),
             kelas_diampu: parseClassList(g.kelas_diampu).join(", ")
-          })), { onConflict: "id_guru" });
+          }));
+          await upsertWithFallback("guru", guruRows, "user_id,id_guru", "id_guru");
         }
-        if (state.kelas.length) await sb.from("kelas").upsert(state.kelas.map(k => ({ ...k, user_id: uid })), { onConflict: "id_kelas" });
-        if (state.kebutuhan.length) await sb.from("kebutuhan_jam").upsert(state.kebutuhan.map(({ id_kelas, mapel, jam_per_minggu }) => ({ user_id: uid, id_kelas, mapel, jam_per_minggu })), { onConflict: "id_kelas,mapel" });
-        await sb.from("jadwal").delete().eq("user_id", uid);
-        if (state.jadwal.length) await sb.from("jadwal").upsert(state.jadwal.map(({ hari, jam_ke, id_kelas, nama_kelas, mapel, id_guru, nama_guru }) => ({ user_id: uid, hari, jam_ke, id_kelas, nama_kelas, mapel, id_guru, nama_guru })), { onConflict: "hari,jam_ke,id_kelas" });
-        setSync(true, "Tersinkron"); notify("Tersinkron ke akun.");
-      } catch (e) { notify("Gagal sinkron: " + e.message); }
+        if (state.kelas.length) {
+          await upsertWithFallback("kelas", state.kelas.map(k => ({ ...k, user_id: uid })), "user_id,id_kelas", "id_kelas");
+        }
+        if (state.kebutuhan.length) {
+          await upsertWithFallback(
+            "kebutuhan_jam",
+            state.kebutuhan.map(({ id_kelas, mapel, jam_per_minggu }) => ({ user_id: uid, id_kelas, mapel, jam_per_minggu })),
+            "user_id,id_kelas,mapel",
+            "id_kelas,mapel"
+          );
+        }
+        const { error: delErr } = await sb.from("jadwal").delete().eq("user_id", uid);
+        if (delErr) throw new Error(`jadwal (hapus): ${delErr.message}`);
+        if (state.jadwal.length) {
+          const { error: insErr } = await sb.from("jadwal").insert(
+            state.jadwal.map(({ hari, jam_ke, id_kelas, nama_kelas, mapel, id_guru, nama_guru }) => ({
+              user_id: uid, hari, jam_ke, id_kelas, nama_kelas, mapel, id_guru, nama_guru
+            }))
+          );
+          if (insErr) throw new Error(`jadwal (simpan): ${insErr.message}`);
+        }
+        saveCache();
+        setSync(true, "Tersinkron");
+        notify("Tersinkron ke akun.");
+      } catch (e) {
+        setSync(false, "Gagal Sync");
+        notify("Gagal sinkron: " + e.message);
+      }
     }
 
     async function saveGuru(e) {
