@@ -139,11 +139,14 @@
     .print-menu button:hover { background: var(--kop-tint); }
 
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(165px,1fr)); gap: 14px; align-items: end; }
-    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--kop-green); margin-bottom: 6px; }
+    .field label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: var(--kop-green); margin-bottom: 6px; }
+    .field-tools { display: inline-flex; gap: 6px; font-weight: 600; }
+    .link-btn { border: 0; background: transparent; color: var(--kop-gold); font-size: 11px; font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; }
     .field .input, .field .select { width: 100%; }
     .day-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .day-chip { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 12px; cursor: pointer; }
-    .day-chip.active { background: var(--gold-tint); border-color: var(--kop-gold); }
+    .day-chip { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 12px; cursor: pointer; background: var(--surface); }
+    .day-chip.active { background: var(--gold-tint); border-color: var(--kop-gold); color: #6e5314; font-weight: 600; }
+    .chip-empty { font-size: 12px; color: var(--ink-muted); font-style: italic; }
 
     .table-scroll { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 820px; }
@@ -154,6 +157,7 @@
     .slot-sub { font-size: 11px; color: #7a5e1d; }
     .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--kop-tint); color: var(--kop-green); }
     .chip-mini, .chip-mapel { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--gold-tint); color: #7e611c; margin: 0 3px 3px 0; }
+    .chip-kelas { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--kop-tint); color: var(--kop-green); margin: 0 3px 3px 0; }
     .row-actions { display: flex; gap: 6px; }
     .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%,16px); background: var(--kop-green); color: #fff; padding: 11px 18px; border-radius: 999px; opacity: 0; transition: .22s ease; z-index: 100; }
     .toast.show { opacity: 1; transform: translate(-50%,0); }
@@ -269,13 +273,23 @@
               <div class="field"><label>Mapel (pisah koma)</label><input class="input" id="gMapel" required /></div>
               <div class="field"><label>Batas Jam / Hari</label><input class="input" type="number" id="gMax" min="1" value="6" required /></div>
               <div class="field"><label>Batas Jam / Pekan</label><input class="input" type="number" id="gMaxPekan" min="1" placeholder="Bebas" /></div>
+              <div class="field" style="grid-column: span 2;">
+                <label>
+                  <span>Pilihan Kelas Diampu <small style="color:var(--ink-muted);font-weight:500;">(kosong = semua kelas)</small></span>
+                  <span class="field-tools">
+                    <button type="button" class="link-btn" onclick="setAllKelasChips(true)">Pilih Semua</button>
+                    <button type="button" class="link-btn" onclick="setAllKelasChips(false)">Kosongkan</button>
+                  </span>
+                </label>
+                <div class="day-chips" id="kelasChips"></div>
+              </div>
               <div class="field" style="grid-column: span 2;"><label>Hari Dihindari</label><div class="day-chips" id="avoidChips"></div></div>
               <div><button class="btn btn-gold" type="submit" style="width:100%;">Simpan Guru</button></div>
             </div>
           </form>
         </div>
       </div>
-      <div class="card"><div class="card-head"><h2>Daftar Guru</h2></div><div class="table-scroll"><table><thead><tr><th>ID</th><th>Nama Guru</th><th>Mapel</th><th>Maks/Hari</th><th>Maks/Pekan</th><th>Hari Dihindari</th><th>Terjadwal</th><th>Aksi</th></tr></thead><tbody id="guruBody"></tbody></table></div></div>
+      <div class="card"><div class="card-head"><h2>Daftar Guru</h2></div><div class="table-scroll"><table><thead><tr><th>ID</th><th>Nama Guru</th><th>Mapel</th><th>Kelas</th><th>Maks/Hari</th><th>Maks/Pekan</th><th>Hari Dihindari</th><th>Terjadwal</th><th>Aksi</th></tr></thead><tbody id="guruBody"></tbody></table></div></div>
     </section>
 
     <section id="panel-kelas" class="panel">
@@ -340,11 +354,23 @@
       localStorage.setItem(weeklyKey(), JSON.stringify(m));
     }
 
+    function parseClassList(v) {
+      if (Array.isArray(v)) return v.map(x => String(x).trim()).filter(Boolean);
+      if (!v) return [];
+      return String(v).split(/[,;|]+/).map(x => x.trim()).filter(Boolean);
+    }
+
     function normalizeState(raw) {
       const m = Object.assign(EMPTY_STATE(), raw || {});
       const wk = loadWeeklyLimits();
       m.periodsPerDay = Math.max(1, Number(m.periodsPerDay) || 8);
-      m.guru = (m.guru || []).map(g => ({ ...g, max_jam_hari: Math.max(1, Number(g.max_jam_hari) || 6), max_jam_pekan: Number(g.max_jam_pekan || wk[g.id_guru] || 0) || null, hari_hindari: parseAvoidDays(g.hari_hindari) }));
+      m.guru = (m.guru || []).map(g => ({
+        ...g,
+        max_jam_hari: Math.max(1, Number(g.max_jam_hari) || 6),
+        max_jam_pekan: Number(g.max_jam_pekan || wk[g.id_guru] || 0) || null,
+        hari_hindari: parseAvoidDays(g.hari_hindari),
+        kelas_diampu: parseClassList(g.kelas_diampu)
+      }));
       return m;
     }
 
@@ -431,6 +457,11 @@
     function parseAvoidDays(v) { return Array.isArray(v) ? v.map(d => String(d).trim()).filter(Boolean) : (!v ? [] : String(v).split(/[,;|]+/).map(d => d.trim()).filter(Boolean)); }
     function parseSubjects(v) { return Array.isArray(v) ? v.map(s => String(s).trim()).filter(Boolean) : (!v ? [] : String(v).split(/[,;/|]+/).map(s => s.trim()).filter(Boolean)); }
     function teacherHasSubject(g, m) { const t = String(m || "").trim().toLowerCase(); return parseSubjects(g.mapel).some(s => s.toLowerCase() === t); }
+    function teacherHasClass(g, idKelas) {
+      const classes = parseClassList(g.kelas_diampu);
+      if (!classes.length) return true; // kosong = bisa mengajar semua kelas
+      return classes.includes(String(idKelas));
+    }
     function setSync(ok, lbl) { syncDot.className = "pulse " + (ok ? "ok" : "warn"); syncLabel.textContent = lbl; }
     function notify(msg) { toast.textContent = msg; toast.classList.add("show"); clearTimeout(notify._t); notify._t = setTimeout(() => toast.classList.remove("show"), 3000); }
     function esc(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
@@ -491,6 +522,25 @@
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = fileName; a.click();
     }
 
+    function renderKelasChips(selected = []) {
+      const set = new Set(parseClassList(selected));
+      if (!state.kelas.length) {
+        kelasChips.innerHTML = `<span class="chip-empty">Belum ada kelas. Tambahkan di tab Data Kelas (opsional).</span>`;
+        return;
+      }
+      kelasChips.innerHTML = state.kelas.map(k => {
+        const checked = set.has(String(k.id_kelas));
+        return `<label class="day-chip ${checked ? "active" : ""}"><input type="checkbox" name="guruKelas" value="${esc(k.id_kelas)}" ${checked ? "checked" : ""} onchange="this.parentElement.classList.toggle('active', this.checked)" />${esc(k.nama_kelas)}</label>`;
+      }).join("");
+    }
+    function getSelectedKelas() { return [...document.querySelectorAll('input[name="guruKelas"]:checked')].map(el => el.value); }
+    function setAllKelasChips(checked) {
+      document.querySelectorAll('input[name="guruKelas"]').forEach(el => {
+        el.checked = checked;
+        el.parentElement.classList.toggle("active", checked);
+      });
+    }
+
     function renderAvoidChips(selected = []) {
       const set = new Set(parseAvoidDays(selected).map(d => d.toLowerCase()));
       avoidChips.innerHTML = DAYS.map(d => `<label class="day-chip ${set.has(d.toLowerCase()) ? "active" : ""}"><input type="checkbox" name="avoidDay" value="${d}" ${set.has(d.toLowerCase()) ? "checked" : ""} onchange="this.parentElement.classList.toggle('active', this.checked)" />${d}</label>`).join("");
@@ -520,7 +570,15 @@
       if (!currentUser) { notify("Masuk akun untuk sinkron ke cloud."); return; }
       const uid = currentUser.id;
       try {
-        if (state.guru.length) await sb.from("guru").upsert(state.guru.map(({ max_jam_pekan, ...g }) => ({ ...g, user_id: uid, mapel: parseSubjects(g.mapel).join(", "), hari_hindari: parseAvoidDays(g.hari_hindari).join(", ") })), { onConflict: "id_guru" });
+        if (state.guru.length) {
+          await sb.from("guru").upsert(state.guru.map(({ max_jam_pekan, ...g }) => ({
+            ...g,
+            user_id: uid,
+            mapel: parseSubjects(g.mapel).join(", "),
+            hari_hindari: parseAvoidDays(g.hari_hindari).join(", "),
+            kelas_diampu: parseClassList(g.kelas_diampu).join(", ")
+          })), { onConflict: "id_guru" });
+        }
         if (state.kelas.length) await sb.from("kelas").upsert(state.kelas.map(k => ({ ...k, user_id: uid })), { onConflict: "id_kelas" });
         if (state.kebutuhan.length) await sb.from("kebutuhan_jam").upsert(state.kebutuhan.map(({ id_kelas, mapel, jam_per_minggu }) => ({ user_id: uid, id_kelas, mapel, jam_per_minggu })), { onConflict: "id_kelas,mapel" });
         await sb.from("jadwal").delete().eq("user_id", uid);
@@ -529,15 +587,49 @@
       } catch (e) { notify("Gagal sinkron: " + e.message); }
     }
 
-    async function saveGuru(e) { e.preventDefault(); const maxPekanVal = gMaxPekan.value ? Math.max(1, Number(gMaxPekan.value)) : null; const row = { id_guru: gId.value.trim(), nama_guru: gNama.value.trim(), mapel: parseSubjects(gMapel.value).join(", "), max_jam_hari: Math.max(1, Number(gMax.value) || 6), max_jam_pekan: maxPekanVal, hari_hindari: getSelectedAvoidDays() }; saveWeeklyLimit(row.id_guru, maxPekanVal); const i = state.guru.findIndex(x => x.id_guru === row.id_guru); if (i >= 0) state.guru[i] = row; else state.guru.push(row); saveCache(); render(); resetGuruForm(); notify("Guru tersimpan."); }
-    function editGuru(id) { const g = state.guru.find(x => x.id_guru === id); if (!g) return; guruFormTitle.textContent = "Edit Guru · " + g.id_guru; gId.value = g.id_guru; gNama.value = g.nama_guru; gMapel.value = g.mapel; gMax.value = g.max_jam_hari; gMaxPekan.value = g.max_jam_pekan || ""; renderAvoidChips(g.hari_hindari); }
-    function resetGuruForm() { guruForm.reset(); gMax.value = 6; gMaxPekan.value = ""; guruFormTitle.textContent = "Tambah Guru"; renderAvoidChips([]); }
+    async function saveGuru(e) {
+      e.preventDefault();
+      const maxPekanVal = gMaxPekan.value ? Math.max(1, Number(gMaxPekan.value)) : null;
+      const row = {
+        id_guru: gId.value.trim(),
+        nama_guru: gNama.value.trim(),
+        mapel: parseSubjects(gMapel.value).join(", "),
+        max_jam_hari: Math.max(1, Number(gMax.value) || 6),
+        max_jam_pekan: maxPekanVal,
+        kelas_diampu: getSelectedKelas(),
+        hari_hindari: getSelectedAvoidDays()
+      };
+      saveWeeklyLimit(row.id_guru, maxPekanVal);
+      const i = state.guru.findIndex(x => x.id_guru === row.id_guru);
+      if (i >= 0) state.guru[i] = row; else state.guru.push(row);
+      saveCache(); render(); resetGuruForm(); notify("Guru tersimpan.");
+    }
+    function editGuru(id) {
+      const g = state.guru.find(x => x.id_guru === id);
+      if (!g) return;
+      guruFormTitle.textContent = "Edit Guru · " + g.id_guru;
+      gId.value = g.id_guru; gNama.value = g.nama_guru; gMapel.value = g.mapel;
+      gMax.value = g.max_jam_hari; gMaxPekan.value = g.max_jam_pekan || "";
+      renderKelasChips(g.kelas_diampu);
+      renderAvoidChips(g.hari_hindari);
+    }
+    function resetGuruForm() {
+      guruForm.reset(); gMax.value = 6; gMaxPekan.value = "";
+      guruFormTitle.textContent = "Tambah Guru";
+      renderKelasChips([]);
+      renderAvoidChips([]);
+    }
     async function deleteGuru(id) { saveWeeklyLimit(id, null); state.guru = state.guru.filter(x => x.id_guru !== id); saveCache(); render(); }
 
     async function saveKelas(e) { e.preventDefault(); const row = { id_kelas: kId.value.trim(), nama_kelas: kNama.value.trim(), tingkat: kTingkat.value.trim() }; const i = state.kelas.findIndex(x => x.id_kelas === row.id_kelas); if (i >= 0) state.kelas[i] = row; else state.kelas.push(row); saveCache(); render(); resetKelasForm(); notify("Kelas tersimpan."); }
     function editKelas(id) { const k = state.kelas.find(x => x.id_kelas === id); if (!k) return; kelasFormTitle.textContent = "Edit Kelas · " + k.id_kelas; kId.value = k.id_kelas; kNama.value = k.nama_kelas; kTingkat.value = k.tingkat || ""; }
     function resetKelasForm() { kelasForm.reset(); kelasFormTitle.textContent = "Tambah Kelas"; }
-    async function deleteKelas(id) { state.kelas = state.kelas.filter(x => x.id_kelas !== id); state.kebutuhan = state.kebutuhan.filter(x => x.id_kelas !== id); saveCache(); render(); }
+    async function deleteKelas(id) {
+      state.kelas = state.kelas.filter(x => x.id_kelas !== id);
+      state.kebutuhan = state.kebutuhan.filter(x => x.id_kelas !== id);
+      state.guru = state.guru.map(g => ({ ...g, kelas_diampu: parseClassList(g.kelas_diampu).filter(c => c !== id) }));
+      saveCache(); render();
+    }
 
     async function saveKebutuhan(e) { e.preventDefault(); const row = { id_kelas: bKelas.value, mapel: bMapel.value.trim(), jam_per_minggu: Math.max(1, Number(bJam.value) || 2) }; if (editingKebutuhanKey) { const old = editingKebutuhanKey; if (old.id_kelas !== row.id_kelas || old.mapel.toLowerCase() !== row.mapel.toLowerCase()) state.kebutuhan = state.kebutuhan.filter(x => !(x.id_kelas === old.id_kelas && x.mapel === old.mapel)); } const i = state.kebutuhan.findIndex(x => x.id_kelas === row.id_kelas && x.mapel.toLowerCase() === row.mapel.toLowerCase()); if (i >= 0) state.kebutuhan[i] = row; else state.kebutuhan.push(row); saveCache(); render(); resetKebutuhanForm(); notify("Kebutuhan tersimpan."); }
     function editKebutuhan(idKelas, mapel) { const b = state.kebutuhan.find(x => x.id_kelas === idKelas && x.mapel === mapel); if (!b) return; editingKebutuhanKey = { id_kelas: b.id_kelas, mapel: b.mapel }; kebutuhanFormTitle.textContent = `Edit Kebutuhan · ${b.mapel}`; bKelas.value = b.id_kelas; bMapel.value = b.mapel; bJam.value = b.jam_per_minggu; }
@@ -549,7 +641,10 @@
     async function generateSchedule() {
       if (!state.guru.length || !state.kelas.length || !state.kebutuhan.length) { notify("Lengkapi guru, kelas, dan kebutuhan jam dulu."); return; }
       const slots = [];
-      state.kebutuhan.forEach(req => { const cands = state.guru.filter(g => teacherHasSubject(g, req.mapel)); for (let i = 0; i < (Number(req.jam_per_minggu) || 0); i++) slots.push({ id_kelas: req.id_kelas, mapel: req.mapel, cands }); });
+      state.kebutuhan.forEach(req => {
+        const cands = state.guru.filter(g => teacherHasSubject(g, req.mapel) && teacherHasClass(g, req.id_kelas));
+        for (let i = 0; i < (Number(req.jam_per_minggu) || 0); i++) slots.push({ id_kelas: req.id_kelas, mapel: req.mapel, cands });
+      });
       const periods = Math.max(1, Number(state.periodsPerDay) || 8);
       const grid = {}; state.kelas.forEach(k => { grid[k.id_kelas] = Array.from({ length: DAYS.length }, () => Array(periods).fill(null)); });
       const busy = {}, daily = {}, weekly = {};
@@ -586,16 +681,25 @@
       kpiKelas.textContent = state.kelas.length; kpiJP.textContent = totalNeed; kpiRataHari.textContent = `${(totalNeed / DAYS.length).toFixed(1)} JP/hari`;
       kpiJadwal.textContent = state.jadwal.length; kpiSlotHari.textContent = `${periods} JP/hari`;
 
+      const selectedKelasNow = getSelectedKelas();
+      renderKelasChips(selectedKelasNow);
+
+      const classMap = Object.fromEntries(state.kelas.map(k => [k.id_kelas, k.nama_kelas]));
       const cnt = {}; state.jadwal.forEach(r => { cnt[r.id_guru] = (cnt[r.id_guru] || 0) + 1; });
-      guruBody.innerHTML = state.guru.map(g => `<tr><td><span class="badge">${esc(g.id_guru)}</span></td><td><strong>${esc(g.nama_guru)}</strong></td><td>${parseSubjects(g.mapel).map(s => `<span class="chip-mapel">${esc(s)}</span>`).join("") || "—"}</td><td>${esc(g.max_jam_hari)} JP</td><td>${g.max_jam_pekan ? `${esc(g.max_jam_pekan)} JP` : "—"}</td><td>${parseAvoidDays(g.hari_hindari).map(d => `<span class="chip-mini">${esc(d)}</span>`).join("") || "—"}</td><td>${cnt[g.id_guru] || 0} JP</td><td class="row-actions"><button class="btn btn-outline btn-sm" onclick="editGuru('${esc(g.id_guru)}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteGuru('${esc(g.id_guru)}')">Hapus</button></td></tr>`).join("") || `<tr><td colspan="8" style="text-align:center;color:#94a39e;">Belum ada data guru.</td></tr>`;
+      guruBody.innerHTML = state.guru.map(g => {
+        const kelasList = parseClassList(g.kelas_diampu);
+        const kelasHtml = kelasList.length
+          ? kelasList.map(c => `<span class="chip-kelas">${esc(classMap[c] || c)}</span>`).join("")
+          : `<span class="chip-mini">Semua Kelas</span>`;
+        return `<tr><td><span class="badge">${esc(g.id_guru)}</span></td><td><strong>${esc(g.nama_guru)}</strong></td><td>${parseSubjects(g.mapel).map(s => `<span class="chip-mapel">${esc(s)}</span>`).join("") || "—"}</td><td>${kelasHtml}</td><td>${esc(g.max_jam_hari)} JP</td><td>${g.max_jam_pekan ? `${esc(g.max_jam_pekan)} JP` : "—"}</td><td>${parseAvoidDays(g.hari_hindari).map(d => `<span class="chip-mini">${esc(d)}</span>`).join("") || "—"}</td><td>${cnt[g.id_guru] || 0} JP</td><td class="row-actions"><button class="btn btn-outline btn-sm" onclick="editGuru('${esc(g.id_guru)}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteGuru('${esc(g.id_guru)}')">Hapus</button></td></tr>`;
+      }).join("") || `<tr><td colspan="9" style="text-align:center;color:#94a39e;">Belum ada data guru.</td></tr>`;
 
       kelasBody.innerHTML = state.kelas.map(k => { const tot = state.kebutuhan.filter(b => b.id_kelas === k.id_kelas).reduce((a, b) => a + (Number(b.jam_per_minggu) || 0), 0); return `<tr><td><span class="badge">${esc(k.id_kelas)}</span></td><td><strong>${esc(k.nama_kelas)}</strong></td><td>${esc(k.tingkat || "—")}</td><td>${tot} JP</td><td class="row-actions"><button class="btn btn-outline btn-sm" onclick="editKelas('${esc(k.id_kelas)}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteKelas('${esc(k.id_kelas)}')">Hapus</button></td></tr>`; }).join("") || `<tr><td colspan="5" style="text-align:center;color:#94a39e;">Belum ada data kelas.</td></tr>`;
 
       bKelas.innerHTML = state.kelas.map(k => `<option value="${esc(k.id_kelas)}">${esc(k.nama_kelas)}</option>`).join("");
       mapelOpts.innerHTML = [...new Set(state.guru.flatMap(g => parseSubjects(g.mapel)))].map(m => `<option value="${esc(m)}">`).join("");
 
-      const classMap = Object.fromEntries(state.kelas.map(k => [k.id_kelas, k.nama_kelas]));
-      kebutuhanBody.innerHTML = state.kebutuhan.map(b => { const cands = state.guru.filter(g => teacherHasSubject(g, b.mapel)).map(g => g.nama_guru); return `<tr><td><strong>${esc(classMap[b.id_kelas] || b.id_kelas)}</strong></td><td>${esc(b.mapel)}</td><td>${esc(b.jam_per_minggu)} JP</td><td>${cands.length ? esc(cands.join(", ")) : "—"}</td><td class="row-actions"><button class="btn btn-outline btn-sm" onclick="editKebutuhan('${esc(b.id_kelas)}','${esc(b.mapel)}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteKebutuhan('${esc(b.id_kelas)}','${esc(b.mapel)}')">Hapus</button></td></tr>`; }).join("") || `<tr><td colspan="5" style="text-align:center;color:#94a39e;">Belum ada kebutuhan jam.</td></tr>`;
+      kebutuhanBody.innerHTML = state.kebutuhan.map(b => { const cands = state.guru.filter(g => teacherHasSubject(g, b.mapel) && teacherHasClass(g, b.id_kelas)).map(g => g.nama_guru); return `<tr><td><strong>${esc(classMap[b.id_kelas] || b.id_kelas)}</strong></td><td>${esc(b.mapel)}</td><td>${esc(b.jam_per_minggu)} JP</td><td>${cands.length ? esc(cands.join(", ")) : "—"}</td><td class="row-actions"><button class="btn btn-outline btn-sm" onclick="editKebutuhan('${esc(b.id_kelas)}','${esc(b.mapel)}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteKebutuhan('${esc(b.id_kelas)}','${esc(b.mapel)}')">Hapus</button></td></tr>`; }).join("") || `<tr><td colspan="5" style="text-align:center;color:#94a39e;">Belum ada kebutuhan jam.</td></tr>`;
 
       const curK = filterKelas.value, curG = filterGuru.value;
       filterKelas.innerHTML = '<option value="">Semua Kelas</option>' + state.kelas.map(k => `<option value="${esc(k.id_kelas)}">${esc(k.nama_kelas)}</option>`).join("");
@@ -633,11 +737,11 @@
     function renderMappingSemuaKelas() {
       const classMap = Object.fromEntries(state.kelas.map(k => [k.id_kelas, k.nama_kelas])), assigned = {};
       state.jadwal.forEach(r => { const key = `${r.id_kelas}__${String(r.mapel).trim().toLowerCase()}`; (assigned[key] = assigned[key] || new Set()).add(r.nama_guru); });
-      mappingKelasBody.innerHTML = state.kebutuhan.map(b => { const key = `${b.id_kelas}__${String(b.mapel).trim().toLowerCase()}`; const list = assigned[key] ? [...assigned[key]] : state.guru.filter(g => teacherHasSubject(g, b.mapel)).map(g => g.nama_guru); return `<tr><td><strong>${esc(classMap[b.id_kelas] || b.id_kelas)}</strong></td><td>${esc(b.mapel)}</td><td>${esc(b.jam_per_minggu)} JP</td><td>${list.length ? esc(list.join(", ")) : "—"}</td></tr>`; }).join("") || `<tr><td colspan="4" style="text-align:center;color:#94a39e;">Belum ada kebutuhan.</td></tr>`;
+      mappingKelasBody.innerHTML = state.kebutuhan.map(b => { const key = `${b.id_kelas}__${String(b.mapel).trim().toLowerCase()}`; const list = assigned[key] ? [...assigned[key]] : state.guru.filter(g => teacherHasSubject(g, b.mapel) && teacherHasClass(g, b.id_kelas)).map(g => g.nama_guru); return `<tr><td><strong>${esc(classMap[b.id_kelas] || b.id_kelas)}</strong></td><td>${esc(b.mapel)}</td><td>${esc(b.jam_per_minggu)} JP</td><td>${list.length ? esc(list.join(", ")) : "—"}</td></tr>`; }).join("") || `<tr><td colspan="4" style="text-align:center;color:#94a39e;">Belum ada kebutuhan.</td></tr>`;
     }
 
     (async () => {
-      renderKop(); renderAvoidChips([]);
+      renderKop(); renderKelasChips([]); renderAvoidChips([]);
       const { data } = await sb.auth.getSession();
       if (data?.session?.user) await applySession(data.session.user, false);
       else { render(); setSync(false, "Perlu Masuk"); }
