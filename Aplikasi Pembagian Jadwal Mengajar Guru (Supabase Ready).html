@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiJadwal Sekolah — Pembagian Jadwal Mengajar Guru</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: {
+              800: '#1E293B',
+              900: '#0F172A',
+              950: '#090E1A'
+            },
+            gold: {
+              400: '#F5C542',
+              500: '#D4AF37',
+              600: '#B89425'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @media print {
+      body { background: #FFFFFF !important; }
+      .no-print { display: none !important; }
+      .print-area { box-shadow: none !important; border: none !important; padding: 0 !important; }
+      table { font-size: 11px !important; }
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-navy-900 font-sans min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (Pengganti alert) -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 no-print"></div>
+
+  <!-- Header Elegan -->
+  <header class="bg-navy-900 text-white border-b-4 border-gold-500 shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-0">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4">
+        <!-- Logo & Judul -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-gold-400 to-gold-500 text-navy-900 flex items-center justify-center shadow-md shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">
+              Si<span class="text-gold-400">Jadwal</span> Sekolah
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300">Sistem Pembagian Jadwal Mengajar Guru • Backtracking & Supabase</p>
+          </div>
+        </div>
+
+        <!-- Status Koneksi & Tombol Pengaturan -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div id="connectionBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-navy-800 border border-slate-700 text-slate-200">
+            <span id="connectionDot" class="w-2.5 h-2.5 rounded-full bg-gold-400 animate-pulse"></span>
+            <span id="connectionText">Mode Lokal</span>
+          </div>
+          <button onclick="openSupabaseModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gold-500 hover:bg-gold-400 text-navy-950 transition shadow-sm active:scale-95">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            Pengaturan Supabase
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigasi 4 Tab Utama -->
+      <nav class="flex overflow-x-auto gap-1.5">
+        <button data-tab="jadwal" onclick="switchTab('jadwal')" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-t-xl text-sm font-semibold transition border-b-2 border-gold-400 text-gold-400 bg-navy-800">
+          Matriks Jadwal
+        </button>
+        <button data-tab="guru" onclick="switchTab('guru')" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-t-xl text-sm font-semibold transition border-b-2 border-transparent text-slate-300 hover:text-white hover:bg-navy-800/60">
+          Data Guru (<span id="countGuru">0</span>)
+        </button>
+        <button data-tab="kelas" onclick="switchTab('kelas')" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-t-xl text-sm font-semibold transition border-b-2 border-transparent text-slate-300 hover:text-white hover:bg-navy-800/60">
+          Data Kelas (<span id="countKelas">0</span>)
+        </button>
+        <button data-tab="kebutuhan" onclick="switchTab('kebutuhan')" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-t-xl text-sm font-semibold transition border-b-2 border-transparent text-slate-300 hover:text-white hover:bg-navy-800/60">
+          Kebutuhan Jam (<span id="countKebutuhan">0</span>)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- Ringkasan Statistik Cepat -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 no-print">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Guru</p>
+          <p id="statTeachers" class="text-2xl font-extrabold text-navy-900 mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-bold text-sm">G</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Kelas</p>
+          <p id="statClasses" class="text-2xl font-extrabold text-navy-900 mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-bold text-sm">K</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total JP Kebutuhan</p>
+          <p id="statReqHours" class="text-2xl font-extrabold text-navy-900 mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-gold-400/20 text-navy-900 flex items-center justify-center font-bold text-xs">JP</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">JP Terjadwal</p>
+          <p id="statScheduled" class="text-2xl font-extrabold text-navy-900 mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-gold-400/20 text-navy-900 flex items-center justify-center font-bold text-sm">✓</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: MATRIKS JADWAL -->
+    <section id="tab-jadwal" class="tab-panel space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 no-print">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="flex flex-wrap gap-2 sm:gap-3">
+            <button onclick="generateSchedule()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-sm shadow-md transition active:scale-95">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              Generate Jadwal Otomatis
+            </button>
+            <button onclick="pushAllToSupabase()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm shadow-sm transition active:scale-95">
+              Simpan ke Supabase
+            </button>
+            <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-semibold text-sm border border-slate-300 transition active:scale-95">
+              Cetak / Print
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2 sm:gap-3">
+            <select id="filterClass" onchange="renderScheduleMatrix()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gold-500">
+              <option value="">Semua Kelas</option>
+            </select>
+            <select id="filterTeacher" onchange="renderScheduleMatrix()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gold-500">
+              <option value="">Semua Guru</option>
+            </select>
+          </div>
+        </div>
+        <div id="scheduleStatusBanner" class="mt-4 hidden rounded-xl px-4 py-3 text-sm font-medium"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 print-area">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-navy-900">Matriks Jadwal Mengajar (Senin–Jumat, Jam 1–8)</h2>
+            <p id="matrixSubtitle" class="text-xs sm:text-sm text-slate-500">Menampilkan seluruh jadwal yang tersusun.</p>
+          </div>
+          <span class="text-xs text-slate-400 no-print">Geser ke samping pada layar kecil</span>
+        </div>
+        <div id="scheduleMatrixWrap" class="overflow-x-auto rounded-xl border border-slate-200"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DATA GURU (CRUD) -->
+    <section id="tab-guru" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 h-fit">
+          <div class="flex items-center justify-between mb-4">
+            <h2 id="teacherFormTitle" class="text-base font-bold text-navy-900 flex items-center gap-2">
+              <span class="w-2 h-5 bg-gold-500 rounded-full inline-block"></span>
+              Tambah Data Guru
+            </h2>
+            <button id="cancelTeacherEdit" type="button" onclick="resetTeacherForm()" class="hidden text-xs font-semibold text-slate-500 hover:text-navy-900 underline">Batal</button>
+          </div>
+          <form onsubmit="submitTeacherForm(event)" class="space-y-3.5">
+            <input type="hidden" id="tOriginalId" value="" />
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ID Guru</label>
+              <input id="tId" type="text" required placeholder="Contoh: G01" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Guru</label>
+              <input id="tName" type="text" required placeholder="Contoh: Budi Santoso, S.Pd." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran</label>
+              <input id="tSubject" type="text" required placeholder="Contoh: Matematika" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Max Jam / Hari</label>
+                <input id="tMaxDay" type="number" min="1" max="8" value="6" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Hari Hindari</label>
+                <select id="tAvoidDay" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gold-500">
+                  <option value="">Tidak Ada</option>
+                  <option value="Senin">Senin</option>
+                  <option value="Selasa">Selasa</option>
+                  <option value="Rabu">Rabu</option>
+                  <option value="Kamis">Kamis</option>
+                  <option value="Jumat">Jumat</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" id="teacherSubmitBtn" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-sm transition shadow-sm">
+              + Simpan Data Guru
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-navy-900">Daftar Guru</h2>
+            <button onclick="resetDemoData()" class="text-xs font-semibold text-navy-800 hover:text-gold-600 underline">Reset Data Demo</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-navy-900 border-b border-slate-200">
+                  <th class="py-3 px-3 font-semibold rounded-tl-xl">ID</th>
+                  <th class="py-3 px-3 font-semibold">Nama Guru</th>
+                  <th class="py-3 px-3 font-semibold">Mapel</th>
+                  <th class="py-3 px-3 font-semibold text-center">Max/Hari</th>
+                  <th class="py-3 px-3 font-semibold">Hindari</th>
+                  <th class="py-3 px-3 font-semibold text-right rounded-tr-xl">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="teachersTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DATA KELAS (CRUD) -->
+    <section id="tab-kelas" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 h-fit">
+          <div class="flex items-center justify-between mb-4">
+            <h2 id="classFormTitle" class="text-base font-bold text-navy-900 flex items-center gap-2">
+              <span class="w-2 h-5 bg-gold-500 rounded-full inline-block"></span>
+              Tambah Data Kelas
+            </h2>
+            <button id="cancelClassEdit" type="button" onclick="resetClassForm()" class="hidden text-xs font-semibold text-slate-500 hover:text-navy-900 underline">Batal</button>
+          </div>
+          <form onsubmit="submitClassForm(event)" class="space-y-3.5">
+            <input type="hidden" id="cOriginalId" value="" />
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ID Kelas</label>
+              <input id="cId" type="text" required placeholder="Contoh: K10A" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kelas</label>
+              <input id="cName" type="text" required placeholder="Contoh: X IPA 1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tingkat</label>
+              <select id="cLevel" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gold-500">
+                <option value="10">Tingkat 10 (X)</option>
+                <option value="11">Tingkat 11 (XI)</option>
+                <option value="12">Tingkat 12 (XII)</option>
+                <option value="7">Tingkat 7 (VII)</option>
+                <option value="8">Tingkat 8 (VIII)</option>
+                <option value="9">Tingkat 9 (IX)</option>
+              </select>
+            </div>
+            <button type="submit" id="classSubmitBtn" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-sm transition shadow-sm">
+              + Simpan Data Kelas
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <h2 class="text-base font-bold text-navy-900 mb-4">Daftar Kelas</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-navy-900 border-b border-slate-200">
+                  <th class="py-3 px-3 font-semibold rounded-tl-xl">ID Kelas</th>
+                  <th class="py-3 px-3 font-semibold">Nama Kelas</th>
+                  <th class="py-3 px-3 font-semibold">Tingkat</th>
+                  <th class="py-3 px-3 font-semibold text-right rounded-tr-xl">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="classesTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: KEBUTUHAN JAM (CRUD + RINGKASAN JP PER KELAS) -->
+    <section id="tab-kebutuhan" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 h-fit">
+          <div class="flex items-center justify-between mb-4">
+            <h2 id="reqFormTitle" class="text-base font-bold text-navy-900 flex items-center gap-2">
+              <span class="w-2 h-5 bg-gold-500 rounded-full inline-block"></span>
+              Tambah Kebutuhan Jam
+            </h2>
+            <button id="cancelReqEdit" type="button" onclick="resetReqForm()" class="hidden text-xs font-semibold text-slate-500 hover:text-navy-900 underline">Batal</button>
+          </div>
+          <form onsubmit="submitReqForm(event)" class="space-y-3.5">
+            <input type="hidden" id="rEditId" value="" />
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Kelas (id_kelas)</label>
+              <select id="rClass" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gold-500"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran</label>
+              <input id="rSubject" type="text" required list="subjectSuggestions" placeholder="Contoh: Matematika" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+              <datalist id="subjectSuggestions"></datalist>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Jam per Minggu (JP)</label>
+              <input id="rHours" type="number" min="1" max="20" value="4" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            </div>
+            <button type="submit" id="reqSubmitBtn" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-sm transition shadow-sm">
+              + Simpan Kebutuhan Jam
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-2 space-y-5">
+          <!-- Ringkasan Total JP per Kelas -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <h2 class="text-base font-bold text-navy-900 mb-3">Ringkasan Total JP per Kelas</h2>
+            <div id="classHoursSummary" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+          </div>
+
+          <!-- Tabel Daftar Kebutuhan Jam -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <h2 class="text-base font-bold text-navy-900 mb-4">Daftar Kebutuhan Jam Mengajar</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-navy-900 border-b border-slate-200">
+                    <th class="py-3 px-3 font-semibold rounded-tl-xl">Kelas</th>
+                    <th class="py-3 px-3 font-semibold">Mata Pelajaran</th>
+                    <th class="py-3 px-3 font-semibold text-center">Jam/Minggu</th>
+                    <th class="py-3 px-3 font-semibold text-right rounded-tr-xl">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="requirementsTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-navy-900 text-slate-400 text-xs py-4 text-center border-t border-navy-800 no-print">
+    SiJadwal Sekolah • Penyimpanan Lokal Otomatis & Integrasi Supabase JS v2
+  </footer>
+
+  <!-- MODAL PENGATURAN SUPABASE (Dengan Tab Koneksi & Tab SQL Siap Copas) -->
+  <div id="supabaseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/75 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between border-b-2 border-gold-500">
+        <div>
+          <h3 class="text-lg font-bold">Pengaturan Supabase</h3>
+          <p class="text-xs text-slate-300">Hubungkan database cloud atau salin skema SQL</p>
+        </div>
+        <button onclick="closeSupabaseModal()" class="text-slate-300 hover:text-white text-2xl leading-none px-1">&times;</button>
+      </div>
+
+      <!-- Sub-Tab Modal -->
+      <div class="flex border-b border-slate-200 bg-slate-50 px-6 pt-3 gap-2">
+        <button id="modalTabConn" onclick="switchModalTab('conn')" class="px-4 py-2 rounded-t-lg text-sm font-bold border-b-2 border-gold-500 text-navy-900 bg-white">
+          Koneksi & Sinkronisasi
+        </button>
+        <button id="modalTabSql" onclick="switchModalTab('sql')" class="px-4 py-2 rounded-t-lg text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-navy-900">
+          Skema SQL Siap Copas
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5">
+        <!-- Panel Koneksi -->
+        <div id="modalPanelConn" class="space-y-4">
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-navy-900 mb-1">Supabase Project URL</label>
+              <input id="sbUrl" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy-900 mb-1">Supabase Anon Key</label>
+              <input id="sbKey" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="saveAndTestSupabase()" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-sm transition">
+              Simpan & Tes Koneksi
+            </button>
+            <button onclick="pullFromSupabase()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-semibold text-sm border border-slate-300 transition">
+              Tarik Data dari Supabase
+            </button>
+            <button onclick="pushAllToSupabase()" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm transition">
+              Push Semua Data
+            </button>
+            <button onclick="disconnectSupabase()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-red-50 text-red-700 font-semibold text-sm border border-red-200 transition">
+              Mode Lokal
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Saat Supabase terhubung, setiap operasi Tambah/Edit/Hapus akan otomatis melakukan <em>upsert</em> atau <em>delete</em> ke tabel <code>guru</code>, <code>kelas</code>, dan <code>kebutuhan_jam</code>.
+          </p>
+        </div>
+
+        <!-- Panel SQL -->
+        <div id="modalPanelSql" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <p class="text-xs text-slate-600">Salin dan jalankan di <strong>SQL Editor</strong> pada dashboard Supabase Anda.</p>
+            <button onclick="copySQL()" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold transition">
+              Salin SQL
+            </button>
+          </div>
+          <pre id="sqlSchemaBlock" class="bg-navy-950 text-slate-100 rounded-xl p-4 text-[11px] overflow-x-auto leading-relaxed font-mono">-- Skema Database SiJadwal Sekolah untuk Supabase
+-- Jalankan seluruh skrip ini di SQL Editor Supabase
+
+create table if not exists public.guru (
+  id_guru text primary key,
+  nama_guru text not null,
+  mapel text not null,
+  max_jam_hari integer not null default 6,
+  hari_hindari text not null default ''
+);
+
+create table if not exists public.kelas (
+  id_kelas text primary key,
+  nama_kelas text not null,
+  tingkat text not null default '10'
+);
+
+create table if not exists public.kebutuhan_jam (
+  id text primary key,
+  id_kelas text not null references public.kelas(id_kelas) on delete cascade,
+  mapel text not null,
+  jam_per_minggu integer not null check (jam_per_minggu > 0),
+  constraint kebutuhan_jam_kelas_mapel_unique unique (id_kelas, mapel)
+);
+
+create table if not exists public.jadwal (
+  id text primary key,
+  hari text not null,
+  jam_ke integer not null,
+  id_kelas text not null,
+  nama_kelas text not null,
+  mapel text not null,
+  id_guru text not null,
+  nama_guru text not null,
+  constraint jadwal_kelas_slot_unique unique (id_kelas, hari, jam_ke),
+  constraint jadwal_guru_slot_unique unique (id_guru, hari, jam_ke)
+);
+
+-- Aktifkan Row Level Security (RLS)
+alter table public.guru enable row level security;
+alter table public.kelas enable row level security;
+alter table public.kebutuhan_jam enable row level security;
+alter table public.jadwal enable row level security;
+
+-- Policy akses publik untuk tahap pengembangan / internal
+drop policy if exists "Akses penuh guru" on public.guru;
+create policy "Akses penuh guru" on public.guru for all using (true) with check (true);
+
+drop policy if exists "Akses penuh kelas" on public.kelas;
+create policy "Akses penuh kelas" on public.kelas for all using (true) with check (true);
+
+drop policy if exists "Akses penuh kebutuhan_jam" on public.kebutuhan_jam;
+create policy "Akses penuh kebutuhan_jam" on public.kebutuhan_jam for all using (true) with check (true);
+
+drop policy if exists "Akses penuh jadwal" on public.jadwal;
+create policy "Akses penuh jadwal" on public.jadwal for all using (true) with check (true);</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Aplikasi -->
+  <script>
+    const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+    const PERIODS = [1, 2, 3, 4, 5, 6, 7, 8];
+    const LS_DATA_KEY = 'sijadwal_sekolah_v2';
+    const LS_SB_KEY = 'sijadwal_supabase_v2';
+
+    let sbClient = null;
+
+    function getDemoData() {
+      return {
+        guru: [
+          { id_guru: 'G01', nama_guru: 'Budi Santoso, S.Pd.', mapel: 'Matematika', max_jam_hari: 6, hari_hindari: '' },
+          { id_guru: 'G02', nama_guru: 'Siti Aminah, M.Pd.', mapel: 'Bahasa Indonesia', max_jam_hari: 6, hari_hindari: 'Jumat' },
+          { id_guru: 'G03', nama_guru: 'Rizky Pratama, S.Kom.', mapel: 'Informatika', max_jam_hari: 5, hari_hindari: '' },
+          { id_guru: 'G04', nama_guru: 'Dewi Lestari, S.Pd.', mapel: 'Bahasa Inggris', max_jam_hari: 6, hari_hindari: 'Senin' },
+          { id_guru: 'G05', nama_guru: 'Ahmad Fauzi, S.Si.', mapel: 'Fisika', max_jam_hari: 5, hari_hindari: '' },
+          { id_guru: 'G06', nama_guru: 'Rina Kurniawati, S.Pd.', mapel: 'Biologi', max_jam_hari: 6, hari_hindari: 'Rabu' }
+        ],
+        kelas: [
+          { id_kelas: 'K10A', nama_kelas: 'X IPA 1', tingkat: '10' },
+          { id_kelas: 'K10B', nama_kelas: 'X IPA 2', tingkat: '10' },
+          { id_kelas: 'K11A', nama_kelas: 'XI IPA 1', tingkat: '11' }
+        ],
+        kebutuhan_jam: [
+          { id: 'KJ01', id_kelas: 'K10A', mapel: 'Matematika', jam_per_minggu: 4 },
+          { id: 'KJ02', id_kelas: 'K10A', mapel: 'Bahasa Indonesia', jam_per_minggu: 4 },
+          { id: 'KJ03', id_kelas: 'K10A', mapel: 'Informatika', jam_per_minggu: 3 },
+          { id: 'KJ04', id_kelas: 'K10A', mapel: 'Bahasa Inggris', jam_per_minggu: 3 },
+          { id: 'KJ05', id_kelas: 'K10A', mapel: 'Fisika', jam_per_minggu: 3 },
+          { id: 'KJ06', id_kelas: 'K10A', mapel: 'Biologi', jam_per_minggu: 3 },
+          { id: 'KJ07', id_kelas: 'K10B', mapel: 'Matematika', jam_per_minggu: 4 },
+          { id: 'KJ08', id_kelas: 'K10B', mapel: 'Bahasa Indonesia', jam_per_minggu: 4 },
+          { id: 'KJ09', id_kelas: 'K10B', mapel: 'Informatika', jam_per_minggu: 3 },
+          { id: 'KJ10', id_kelas: 'K10B', mapel: 'Bahasa Inggris', jam_per_minggu: 3 },
+          { id: 'KJ11', id_kelas: 'K10B', mapel: 'Biologi', jam_per_minggu: 3 },
+          { id: 'KJ12', id_kelas: 'K11A', mapel: 'Matematika', jam_per_minggu: 4 },
+          { id: 'KJ13', id_kelas: 'K11A', mapel: 'Fisika', jam_per_minggu: 4 },
+          { id: 'KJ14', id_kelas: 'K11A', mapel: 'Bahasa Inggris', jam_per_minggu: 3 },
+          { id: 'KJ15', id_kelas: 'K11A', mapel: 'Biologi', jam_per_minggu: 3 }
+        ],
+        jadwal: []
+      };
+    }
+
+    let STATE = getDemoData();
+
+    function uid(prefix) {
+      return prefix + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastContainer');
+      const styles = {
+        success: 'bg-navy-900 text-gold-400 border-gold-500',
+        error: 'bg-red-900 text-white border-red-400',
+        warning: 'bg-amber-100 text-amber-950 border-amber-500',
+        info: 'bg-white text-navy-900 border-navy-800'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-xl shadow-lg border-l-4 text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    function saveLocal() {
+      try { localStorage.setItem(LS_DATA_KEY, JSON.stringify(STATE)); } catch (_) {}
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(LS_DATA_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.guru) && Array.isArray(parsed.kelas)) {
+            STATE = {
+              guru: parsed.guru || [],
+              kelas: parsed.kelas || [],
+              kebutuhan_jam: parsed.kebutuhan_jam || [],
+              jadwal: parsed.jadwal || []
+            };
+            return;
+          }
+        }
+      } catch (_) {}
+      STATE = getDemoData();
+      saveLocal();
+    }
+
+    function resetDemoData() {
+      STATE = getDemoData();
+      saveLocal();
+      renderAll();
+      showToast('Data demo awal (6 guru, 3 kelas) berhasil dimuat ulang.', 'success');
+    }
+
+    // ---- NAVIGASI TAB ----
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabId)?.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'tab-btn whitespace-nowrap px-4 py-2.5 rounded-t-xl text-sm font-semibold transition border-b-2 border-gold-400 text-gold-400 bg-navy-800';
+        } else {
+          btn.className = 'tab-btn whitespace-nowrap px-4 py-2.5 rounded-t-xl text-sm font-semibold transition border-b-2 border-transparent text-slate-300 hover:text-white hover:bg-navy-800/60';
+        }
+      });
+    }
+
+    // ---- SUPABASE ----
+    function updateConnBadge(connected, label) {
+      const dot = document.getElementById('connectionDot');
+      const txt = document.getElementById('connectionText');
+      const badge = document.getElementById('connectionBadge');
+      if (connected) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        txt.textContent = label || 'Terhubung Supabase';
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-950/70 border border-emerald-500/40 text-emerald-200';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-gold-400 animate-pulse';
+        txt.textContent = label || 'Mode Lokal';
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-navy-800 border border-slate-700 text-slate-200';
+      }
+    }
+
+    function initSupabase() {
+      try {
+        const raw = localStorage.getItem(LS_SB_KEY);
+        if (!raw) return updateConnBadge(false);
+        const cfg = JSON.parse(raw);
+        if (cfg.url && cfg.key && window.supabase) {
+          sbClient = window.supabase.createClient(cfg.url, cfg.key);
+          updateConnBadge(true, 'Terhubung Supabase');
+        } else {
+          sbClient = null;
+          updateConnBadge(false);
+        }
+      } catch (_) {
+        sbClient = null;
+        updateConnBadge(false);
+      }
+    }
+
+    function openSupabaseModal() {
+      try {
+        const raw = localStorage.getItem(LS_SB_KEY);
+        if (raw) {
+          const cfg = JSON.parse(raw);
+          document.getElementById('sbUrl').value = cfg.url || '';
+          document.getElementById('sbKey').value = cfg.key || '';
+        }
+      } catch (_) {}
+      switchModalTab('conn');
+      const m = document.getElementById('supabaseModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeSupabaseModal() {
+      const m = document.getElementById('supabaseModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function switchModalTab(tab) {
+      const isConn = tab === 'conn';
+      document.getElementById('modalPanelConn').classList.toggle('hidden', !isConn);
+      document.getElementById('modalPanelSql').classList.toggle('hidden', isConn);
+      document.getElementById('modalTabConn').className = isConn
+        ? 'px-4 py-2 rounded-t-lg text-sm font-bold border-b-2 border-gold-500 text-navy-900 bg-white'
+        : 'px-4 py-2 rounded-t-lg text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-navy-900';
+      document.getElementById('modalTabSql').className = !isConn
+        ? 'px-4 py-2 rounded-t-lg text-sm font-bold border-b-2 border-gold-500 text-navy-900 bg-white'
+        : 'px-4 py-2 rounded-t-lg text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-navy-900';
+    }
+
+    async function saveAndTestSupabase() {
+      const url = document.getElementById('sbUrl').value.trim();
+      const key = document.getElementById('sbKey').value.trim();
+      if (!url || !key) {
+        showToast('Project URL dan Anon Key wajib diisi.', 'warning');
+        return;
+      }
+      try {
+        sbClient = window.supabase.createClient(url, key);
+        const { error } = await sbClient.from('guru').select('id_guru').limit(1);
+        if (error) throw error;
+        localStorage.setItem(LS_SB_KEY, JSON.stringify({ url, key }));
+        updateConnBadge(true, 'Terhubung Supabase');
+        showToast('Koneksi Supabase berhasil diverifikasi!', 'success');
+      } catch (err) {
+        sbClient = null;
+        updateConnBadge(false, 'Mode Lokal');
+        showToast('Gagal terhubung: ' + (err.message || 'Pastikan skema SQL sudah dijalankan.'), 'error');
+      }
+    }
+
+    function disconnectSupabase() {
+      localStorage.removeItem(LS_SB_KEY);
+      sbClient = null;
+      document.getElementById('sbUrl').value = '';
+      document.getElementById('sbKey').value = '';
+      updateConnBadge(false, 'Mode Lokal');
+      showToast('Koneksi diputus. Kembali ke Mode Lokal.', 'info');
+    }
+
+    function copySQL() {
+      const sql = document.getElementById('sqlSchemaBlock').innerText;
+      const ta = document.createElement('textarea');
+      ta.value = sql;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Skema SQL berhasil disalin ke clipboard!', 'success');
+      } catch (_) {
+        showToast('Gagal menyalin otomatis. Silakan blok dan salin manual.', 'warning');
+      }
+      ta.remove();
+    }
+
+    async function pullFromSupabase() {
+      if (!sbClient) {
+        showToast('Hubungkan Supabase terlebih dahulu.', 'warning');
+        return;
+      }
+      showToast('Menarik data dari Supabase...', 'info');
+      try {
+        const [gRes, kRes, kjRes, jRes] = await Promise.all([
+          sbClient.from('guru').select('*'),
+          sbClient.from('kelas').select('*'),
+          sbClient.from('kebutuhan_jam').select('*'),
+          sbClient.from('jadwal').select('*')
+        ]);
+        if (gRes.error) throw gRes.error;
+        if (kRes.error) throw kRes.error;
+        if (kjRes.error) throw kjRes.error;
+        if (jRes.error) throw jRes.error;
+
+        STATE = {
+          guru: gRes.data || [],
+          kelas: kRes.data || [],
+          kebutuhan_jam: kjRes.data || [],
+          jadwal: jRes.data || []
+        };
+        saveLocal();
+        renderAll();
+        showToast('Semua data berhasil ditarik dari Supabase!', 'success');
+      } catch (err) {
+        showToast('Gagal menarik data: ' + (err.message || 'Periksa tabel Supabase.'), 'error');
+      }
+    }
+
+    async function pushAllToSupabase() {
+      if (!sbClient) {
+        showToast('Supabase belum terhubung. Buka Pengaturan Supabase.', 'warning');
+        openSupabaseModal();
+        return;
+      }
+      showToast('Mengirim semua data ke Supabase...', 'info');
+      try {
+        if (STATE.guru.length) {
+          const { error } = await sbClient.from('guru').upsert(STATE.guru, { onConflict: 'id_guru' });
+          if (error) throw error;
+        }
+        if (STATE.kelas.length) {
+          const { error } = await sbClient.from('kelas').upsert(STATE.kelas, { onConflict: 'id_kelas' });
+          if (error) throw error;
+        }
+        if (STATE.kebutuhan_jam.length) {
+          const { error } = await sbClient.from('kebutuhan_jam').upsert(STATE.kebutuhan_jam, { onConflict: 'id_kelas,mapel' });
+          if (error) throw error;
+        }
+        const { error: delErr } = await sbClient.from('jadwal').delete().neq('id', '');
+        if (delErr) throw delErr;
+        if (STATE.jadwal.length) {
+          const { error } = await sbClient.from('jadwal').insert(STATE.jadwal);
+          if (error) throw error;
+        }
+        updateConnBadge(true, 'Tersinkronisasi');
+        showToast('Semua data & jadwal berhasil disimpan ke Supabase!', 'success');
+      } catch (err) {
+        showToast('Gagal simpan ke Supabase: ' + (err.message || 'Periksa RLS / skema tabel.'), 'error');
+      }
+    }
+
+    // ---- CRUD GURU ----
+    function resetTeacherForm() {
+      document.getElementById('tOriginalId').value = '';
+      document.getElementById('tId').value = '';
+      document.getElementById('tId').disabled = false;
+      document.getElementById('tName').value = '';
+      document.getElementById('tSubject').value = '';
+      document.getElementById('tMaxDay').value = 6;
+      document.getElementById('tAvoidDay').value = '';
+      document.getElementById('teacherFormTitle').innerHTML = '<span class="w-2 h-5 bg-gold-500 rounded-full inline-block"></span>Tambah Data Guru';
+      document.getElementById('teacherSubmitBtn').textContent = '+ Simpan Data Guru';
+      document.getElementById('cancelTeacherEdit').classList.add('hidden');
+    }
+
+    function editTeacher(id) {
+      const t = STATE.guru.find(x => x.id_guru === id);
+      if (!t) return;
+      document.getElementById('tOriginalId').value = t.id_guru;
+      document.getElementById('tId').value = t.id_guru;
+      document.getElementById('tId').disabled = true;
+      document.getElementById('tName').value = t.nama_guru;
+      document.getElementById('tSubject').value = t.mapel;
+      document.getElementById('tMaxDay').value = t.max_jam_hari;
+      document.getElementById('tAvoidDay').value = t.hari_hindari || '';
+      document.getElementById('teacherFormTitle').innerHTML = '<span class="w-2 h-5 bg-gold-500 rounded-full inline-block"></span>Edit Data Guru';
+      document.getElementById('teacherSubmitBtn').textContent = 'Simpan Perubahan Guru';
+      document.getElementById('cancelTeacherEdit').classList.remove('hidden');
+      document.getElementById('tName').focus();
+    }
+
+    async function submitTeacherForm(e) {
+      e.preventDefault();
+      const origId = document.getElementById('tOriginalId').value;
+      const record = {
+        id_guru: document.getElementById('tId').value.trim(),
+        nama_guru: document.getElementById('tName').value.trim(),
+        mapel: document.getElementById('tSubject').value.trim(),
+        max_jam_hari: Number(document.getElementById('tMaxDay').value) || 6,
+        hari_hindari: document.getElementById('tAvoidDay').value
+      };
+
+      if (origId) {
+        const idx = STATE.guru.findIndex(x => x.id_guru === origId);
+        if (idx !== -1) STATE.guru[idx] = record;
+      } else {
+        if (STATE.guru.some(x => x.id_guru === record.id_guru)) {
+          showToast(`ID Guru "${record.id_guru}" sudah digunakan.`, 'warning');
+          return;
+        }
+        STATE.guru.push(record);
+      }
+
+      saveLocal();
+      renderAll();
+      resetTeacherForm();
+
+      if (sbClient) {
+        const { error } = await sbClient.from('guru').upsert(record, { onConflict: 'id_guru' });
+        if (error) {
+          showToast('Tersimpan lokal, gagal sinkron Supabase: ' + error.message, 'warning');
+          return;
+        }
+      }
+      showToast(`Data guru "${record.nama_guru}" berhasil disimpan.`, 'success');
+    }
+
+    async function deleteTeacher(id) {
+      STATE.guru = STATE.guru.filter(x => x.id_guru !== id);
+      saveLocal();
+      renderAll();
+      if (sbClient) {
+        const { error } = await sbClient.from('guru').delete().eq('id_guru', id);
+        if (error) {
+          showToast('Terhapus lokal, gagal hapus di Supabase: ' + error.message, 'warning');
+          return;
+        }
+      }
+      showToast('Data guru berhasil dihapus.', 'info');
+    }
+
+    // ---- CRUD KELAS ----
+    function resetClassForm() {
+      document.getElementById('cOriginalId').value = '';
+      document.getElementById('cId').value = '';
+      document.getElementById('cId').disabled = false;
+      document.getElementById('cName').value = '';
+      document.getElementById('cLevel').value = '10';
+      document.getElementById('classFormTitle').innerHTML = '<span class="w-2 h-5 bg-gold-500 rounded-full inline-block"></span>Tambah Data Kelas';
+      document.getElementById('classSubmitBtn').textContent = '+ Simpan Data Kelas';
+      document.getElementById('cancelClassEdit').classList.add('hidden');
+    }
+
+    function editClass(id) {
+      const c = STATE.kelas.find(x => x.id_kelas === id);
+      if (!c) return;
+      document.getElementById('cOriginalId').value = c.id_kelas;
+      document.getElementById('cId').value = c.id_kelas;
+      document.getElementById('cId').disabled = true;
+      document.getElementById('cName').value = c.nama_kelas;
+      document.getElementById('cLevel').value = c.tingkat;
+      document.getElementById('classFormTitle').innerHTML = '<span class="w-2 h-5 bg-gold-500 rounded-full inline-block"></span>Edit Data Kelas';
+      document.getElementById('classSubmitBtn').textContent = 'Simpan Perubahan Kelas';
+      document.getElementById('cancelClassEdit').classList.remove('hidden');
+      document.getElementById('cName').focus();
+    }
+
+    async function submitClassForm(e) {
+      e.preventDefault();
+      const origId = document.getElementById('cOriginalId').value;
+      const record = {
+        id_kelas: document.getElementById('cId').value.trim(),
+        nama_kelas: document.getElementById('cName').value.trim(),
+        tingkat: document.getElementById('cLevel').value
+      };
+
+      if (origId) {
+        const idx = STATE.kelas.findIndex(x => x.id_kelas === origId);
+        if (idx !== -1) STATE.kelas[idx] = record;
+      } else {
+        if (STATE.kelas.some(x => x.id_kelas === record.id_kelas)) {
+          showToast(`ID Kelas "${record.id_kelas}" sudah digunakan.`, 'warning');
+          return;
+        }
+        STATE.kelas.push(record);
+      }
+
+      saveLocal();
+      renderAll();
+      resetClassForm();
+
+      if (sbClient) {
+        const { error } = await sbClient.from('kelas').upsert(record, { onConflict: 'id_kelas' });
+        if (error) {
+          showToast('Tersimpan lokal, gagal sinkron Supabase: ' + error.message, 'warning');
+          return;
+        }
+      }
+      showToast(`Data kelas "${record.nama_kelas}" berhasil disimpan.`, 'success');
+    }
+
+    async function deleteClass(id) {
+      STATE.kelas = STATE.kelas.filter(x => x.id_kelas !== id);
+      STATE.kebutuhan_jam = STATE.kebutuhan_jam.filter(x => x.id_kelas !== id);
+      STATE.jadwal = STATE.jadwal.filter(x => x.id_kelas !== id);
+      saveLocal();
+      renderAll();
+      if (sbClient) {
+        const { error } = await sbClient.from('kelas').delete().eq('id_kelas', id);
+        if (error) {
+          showToast('Terhapus lokal, gagal hapus di Supabase: ' + error.message, 'warning');
+          return;
+        }
+      }
+      showToast('Data kelas beserta kebutuhannya dihapus.', 'info');
+    }
+
+    // ---- CRUD KEBUTUHAN JAM ----
+    function resetReqForm() {
+      document.getElementById('rEditId').value = '';
+      document.getElementById('rSubject').value = '';
+      document.getElementById('rHours').value = 4;
+      document.getElementById('reqFormTitle').innerHTML = '<span class="w-2 h-5 bg-gold-500 rounded-full inline-block"></span>Tambah Kebutuhan Jam';
+      document.getElementById('reqSubmitBtn').textContent = '+ Simpan Kebutuhan Jam';
+      document.getElementById('cancelReqEdit').classList.add('hidden');
+    }
+
+    function editReq(id) {
+      const r = STATE.kebutuhan_jam.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('rEditId').value = r.id;
+      document.getElementById('rClass').value = r.id_kelas;
+      document.getElementById('rSubject').value = r.mapel;
+      document.getElementById('rHours').value = r.jam_per_minggu;
+      document.getElementById('reqFormTitle').innerHTML = '<span class="w-2 h-5 bg-gold-500 rounded-full inline-block"></span>Edit Kebutuhan Jam';
+      document.getElementById('reqSubmitBtn').textContent = 'Simpan Perubahan';
+      document.getElementById('cancelReqEdit').classList.remove('hidden');
+      document.getElementById('rHours').focus();
+    }
+
+    async function submitReqForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('rEditId').value;
+      const id_kelas = document.getElementById('rClass').value;
+      const mapel = document.getElementById('rSubject').value.trim();
+      const jam_per_minggu = Number(document.getElementById('rHours').value) || 1;
+
+      if (!id_kelas) {
+        showToast('Tambahkan Data Kelas terlebih dahulu.', 'warning');
+        return;
+      }
+
+      let record;
+      if (editId) {
+        record = { id: editId, id_kelas, mapel, jam_per_minggu };
+        const idx = STATE.kebutuhan_jam.findIndex(x => x.id === editId);
+        if (idx !== -1) STATE.kebutuhan_jam[idx] = record;
+      } else {
+        const existing = STATE.kebutuhan_jam.find(x => x.id_kelas === id_kelas && x.mapel.toLowerCase() === mapel.toLowerCase());
+        if (existing) {
+          existing.jam_per_minggu = jam_per_minggu;
+          record = existing;
+        } else {
+          record = { id: uid('KJ'), id_kelas, mapel, jam_per_minggu };
+          STATE.kebutuhan_jam.push(record);
+        }
+      }
+
+      saveLocal();
+      renderAll();
+      resetReqForm();
+
+      if (sbClient) {
+        const { error } = await sbClient.from('kebutuhan_jam').upsert(record, { onConflict: 'id_kelas,mapel' });
+        if (error) {
+          showToast('Tersimpan lokal, gagal sinkron Supabase: ' + error.message, 'warning');
+          return;
+        }
+      }
+      showToast(`Kebutuhan "${mapel}" (${jam_per_minggu} JP) disimpan.`, 'success');
+    }
+
+    async function deleteReq(id) {
+      STATE.kebutuhan_jam = STATE.kebutuhan_jam.filter(x => x.id !== id);
+      saveLocal();
+      renderAll();
+      if (sbClient) {
+        const { error } = await sbClient.from('kebutuhan_jam').delete().eq('id', id);
+        if (error) {
+          showToast('Terhapus lokal, gagal hapus di Supabase: ' + error.message, 'warning');
+          return;
+        }
+      }
+      showToast('Kebutuhan jam dihapus.', 'info');
+    }
+
+    // ---- ALGORITMA BACKTRACKING ----
+    function generateSchedule() {
+      const banner = document.getElementById('scheduleStatusBanner');
+      if (!STATE.guru.length || !STATE.kelas.length || !STATE.kebutuhan_jam.length) {
+        showToast('Lengkapi Data Guru, Data Kelas, dan Kebutuhan Jam terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const slots = [];
+      const missing = [];
+      STATE.kebutuhan_jam.forEach(req => {
+        const candidates = STATE.guru.filter(g => g.mapel.toLowerCase() === req.mapel.toLowerCase());
+        if (!candidates.length) missing.push(req.mapel);
+        for (let i = 0; i < (Number(req.jam_per_minggu) || 0); i++) {
+          slots.push({ classId: req.id_kelas, subject: req.mapel, candidates });
+        }
+      });
+
+      if (missing.length) {
+        const uniq = [...new Set(missing)].join(', ');
+        banner.className = 'mt-4 rounded-xl px-4 py-3 text-sm font-medium bg-red-50 text-red-800 border border-red-200';
+        banner.textContent = `Gagal menyusun jadwal: belum ada guru pengampu untuk mapel (${uniq}).`;
+        banner.classList.remove('hidden');
+        showToast(`Belum ada guru untuk mapel: ${uniq}`, 'error');
+        return;
+      }
+
+      slots.sort((a, b) => a.candidates.length - b.candidates.length);
+
+      const classGrid = {};
+      STATE.kelas.forEach(k => {
+        classGrid[k.id_kelas] = Array.from({ length: DAYS.length }, () => Array(PERIODS.length).fill(null));
+      });
+
+      const teacherBusy = {};
+      const teacherDaily = {};
+      STATE.guru.forEach(g => {
+        teacherBusy[g.id_guru] = Array.from({ length: DAYS.length }, () => Array(PERIODS.length).fill(false));
+        teacherDaily[g.id_guru] = Array(DAYS.length).fill(0);
+      });
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      let iterations = 0;
+      const MAX_ITER = 60000;
+      let solved = false;
+
+      function backtrack(idx) {
+        if (idx === slots.length) { solved = true; return true; }
+        if (iterations++ > MAX_ITER) return false;
+
+        const slot = slots[idx];
+        const dayOrder = shuffle(DAYS.map((_, i) => i));
+        for (let d = 0; d < dayOrder.length; d++) {
+          const dayIdx = dayOrder[d];
+          const dayName = DAYS[dayIdx];
+          for (let pIdx = 0; pIdx < PERIODS.length; pIdx++) {
+            if (!classGrid[slot.classId] || classGrid[slot.classId][dayIdx][pIdx] !== null) continue;
+            const candOrder = shuffle(slot.candidates);
+            for (let k = 0; k < candOrder.length; k++) {
+              const g = candOrder[k];
+              if (g.hari_hindari && g.hari_hindari.toLowerCase() === dayName.toLowerCase()) continue;
+              if (teacherBusy[g.id_guru][dayIdx][pIdx]) continue;
+              if (teacherDaily[g.id_guru][dayIdx] >= (Number(g.max_jam_hari) || 6)) continue;
+
+              classGrid[slot.classId][dayIdx][pIdx] = { mapel: slot.subject, id_guru: g.id_guru };
+              teacherBusy[g.id_guru][dayIdx][pIdx] = true;
+              teacherDaily[g.id_guru][dayIdx]++;
+
+              if (backtrack(idx + 1)) return true;
+
+              classGrid[slot.classId][dayIdx][pIdx] = null;
+              teacherBusy[g.id_guru][dayIdx][pIdx] = false;
+              teacherDaily[g.id_guru][dayIdx]--;
+            }
+          }
+        }
+        return false;
+      }
+
+      backtrack(0);
+
+      const classMap = Object.fromEntries(STATE.kelas.map(k => [k.id_kelas, k.nama_kelas]));
+      const teacherMap = Object.fromEntries(STATE.guru.map(g => [g.id_guru, g.nama_guru]));
+      const results = [];
+
+      Object.keys(classGrid).forEach(cid => {
+        for (let d = 0; d < DAYS.length; d++) {
+          for (let p = 0; p < PERIODS.length; p++) {
+            const cell = classGrid[cid][d][p];
+            if (cell) {
+              results.push({
+                id: uid('J'),
+                hari: DAYS[d],
+                jam_ke: PERIODS[p],
+                id_kelas: cid,
+                nama_kelas: classMap[cid] || cid,
+                mapel: cell.mapel,
+                id_guru: cell.id_guru,
+                nama_guru: teacherMap[cell.id_guru] || cell.id_guru
+              });
+            }
+          }
+        }
+      });
+
+      STATE.jadwal = results;
+      saveLocal();
+      renderAll();
+
+      if (solved) {
+        banner.className = 'mt-4 rounded-xl px-4 py-3 text-sm font-medium bg-emerald-50 text-emerald-900 border border-emerald-200';
+        banner.textContent = `Berhasil! ${results.length} dari ${slots.length} JP tersusun tanpa bentrok (${iterations.toLocaleString('id-ID')} iterasi).`;
+        showToast('Seluruh jadwal berhasil disusun tanpa bentrok!', 'success');
+      } else {
+        banner.className = 'mt-4 rounded-xl px-4 py-3 text-sm font-medium bg-amber-50 text-amber-900 border border-amber-300';
+        banner.textContent = `Tersusun sebagian: ${results.length} dari ${slots.length} JP. Kurangi beban jam atau tambah guru mapel.`;
+        showToast('Sebagian jadwal tersusun. Periksa batasan guru.', 'warning');
+      }
+      banner.classList.remove('hidden');
+    }
+
+    // ---- RENDER UI ----
+    function renderAll() {
+      const totalJP = STATE.kebutuhan_jam.reduce((acc, r) => acc + (Number(r.jam_per_minggu) || 0), 0);
+      document.getElementById('countGuru').textContent = STATE.guru.length;
+      document.getElementById('countKelas').textContent = STATE.kelas.length;
+      document.getElementById('countKebutuhan').textContent = STATE.kebutuhan_jam.length;
+      document.getElementById('statTeachers').textContent = STATE.guru.length;
+      document.getElementById('statClasses').textContent = STATE.kelas.length;
+      document.getElementById('statReqHours').textContent = totalJP;
+      document.getElementById('statScheduled').textContent = STATE.jadwal.length;
+
+      renderTeachers();
+      renderClasses();
+      renderRequirements();
+      renderDropdowns();
+      renderScheduleMatrix();
+    }
+
+    function renderTeachers() {
+      const tbody = document.getElementById('teachersTableBody');
+      if (!STATE.guru.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada data guru.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = STATE.guru.map(g => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3 px-3 font-mono text-xs text-slate-500">${esc(g.id_guru)}</td>
+          <td class="py-3 px-3 font-semibold text-navy-900">${esc(g.nama_guru)}</td>
+          <td class="py-3 px-3"><span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gold-400/20 text-navy-900">${esc(g.mapel)}</span></td>
+          <td class="py-3 px-3 text-center">${esc(g.max_jam_hari)} JP</td>
+          <td class="py-3 px-3 text-slate-600">${g.hari_hindari ? esc(g.hari_hindari) : '<span class="text-slate-300">-</span>'}</td>
+          <td class="py-3 px-3 text-right whitespace-nowrap">
+            <button onclick="editTeacher('${esc(g.id_guru)}')" class="text-xs font-semibold text-navy-900 hover:text-gold-600 px-2 py-1 rounded-lg hover:bg-slate-100">Edit</button>
+            <button onclick="deleteTeacher('${esc(g.id_guru)}')" class="text-xs font-semibold text-red-600 hover:text-red-800 px-2 py-1 rounded-lg hover:bg-red-50">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderClasses() {
+      const tbody = document.getElementById('classesTableBody');
+      if (!STATE.kelas.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-slate-400">Belum ada data kelas.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = STATE.kelas.map(k => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3 px-3 font-mono text-xs text-slate-500">${esc(k.id_kelas)}</td>
+          <td class="py-3 px-3 font-semibold text-navy-900">${esc(k.nama_kelas)}</td>
+          <td class="py-3 px-3 text-slate-600">Tingkat ${esc(k.tingkat)}</td>
+          <td class="py-3 px-3 text-right whitespace-nowrap">
+            <button onclick="editClass('${esc(k.id_kelas)}')" class="text-xs font-semibold text-navy-900 hover:text-gold-600 px-2 py-1 rounded-lg hover:bg-slate-100">Edit</button>
+            <button onclick="deleteClass('${esc(k.id_kelas)}')" class="text-xs font-semibold text-red-600 hover:text-red-800 px-2 py-1 rounded-lg hover:bg-red-50">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderRequirements() {
+      const classMap = Object.fromEntries(STATE.kelas.map(k => [k.id_kelas, k.nama_kelas]));
+      const summaryBox = document.getElementById('classHoursSummary');
+      summaryBox.innerHTML = STATE.kelas.map(k => {
+        const sum = STATE.kebutuhan_jam
+          .filter(r => r.id_kelas === k.id_kelas)
+          .reduce((a, b) => a + (Number(b.jam_per_minggu) || 0), 0);
+        return `
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500">${esc(k.id_kelas)}</p>
+              <p class="text-sm font-bold text-navy-900">${esc(k.nama_kelas)}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-navy-900 text-gold-400 text-xs font-bold">${sum} JP</span>
+          </div>
+        `;
+      }).join('') || '<p class="text-xs text-slate-400 col-span-3">Belum ada kelas.</p>';
+
+      const tbody = document.getElementById('requirementsTableBody');
+      if (!STATE.kebutuhan_jam.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-slate-400">Belum ada kebutuhan jam.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = STATE.kebutuhan_jam.map(r => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3 px-3 font-semibold text-navy-900">${esc(classMap[r.id_kelas] || r.id_kelas)}</td>
+          <td class="py-3 px-3">${esc(r.mapel)}</td>
+          <td class="py-3 px-3 text-center"><span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-navy-900 text-gold-400">${esc(r.jam_per_minggu)} JP</span></td>
+          <td class="py-3 px-3 text-right whitespace-nowrap">
+            <button onclick="editReq('${esc(r.id)}')" class="text-xs font-semibold text-navy-900 hover:text-gold-600 px-2 py-1 rounded-lg hover:bg-slate-100">Edit</button>
+            <button onclick="deleteReq('${esc(r.id)}')" class="text-xs font-semibold text-red-600 hover:text-red-800 px-2 py-1 rounded-lg hover:bg-red-50">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderDropdowns() {
+      const rClass = document.getElementById('rClass');
+      const prevR = rClass.value;
+      rClass.innerHTML = STATE.kelas.map(k => `<option value="${esc(k.id_kelas)}">${esc(k.nama_kelas)} (${esc(k.id_kelas)})</option>`).join('');
+      if (STATE.kelas.some(k => k.id_kelas === prevR)) rClass.value = prevR;
+
+      const subjects = [...new Set(STATE.guru.map(g => g.mapel).filter(Boolean))];
+      document.getElementById('subjectSuggestions').innerHTML = subjects.map(s => `<option value="${esc(s)}">`).join('');
+
+      const fc = document.getElementById('filterClass');
+      const ft = document.getElementById('filterTeacher');
+      const pFC = fc.value, pFT = ft.value;
+      fc.innerHTML = '<option value="">Semua Kelas</option>' + STATE.kelas.map(k => `<option value="${esc(k.id_kelas)}">${esc(k.nama_kelas)}</option>`).join('');
+      ft.innerHTML = '<option value="">Semua Guru</option>' + STATE.guru.map(g => `<option value="${esc(g.id_guru)}">${esc(g.nama_guru)}</option>`).join('');
+      fc.value = pFC;
+      ft.value = pFT;
+    }
+
+    function renderScheduleMatrix() {
+      const wrap = document.getElementById('scheduleMatrixWrap');
+      const sub = document.getElementById('matrixSubtitle');
+      const fClass = document.getElementById('filterClass').value;
+      const fTeacher = document.getElementById('filterTeacher').value;
+
+      const filtered = STATE.jadwal.filter(j => {
+        if (fClass && j.id_kelas !== fClass) return false;
+        if (fTeacher && j.id_guru !== fTeacher) return false;
+        return true;
+      });
+
+      if (fClass || fTeacher) {
+        const cn = STATE.kelas.find(k => k.id_kelas === fClass)?.nama_kelas;
+        const tn = STATE.guru.find(g => g.id_guru === fTeacher)?.nama_guru;
+        sub.textContent = 'Filter aktif: ' + [cn, tn].filter(Boolean).join(' • ');
+      } else {
+        sub.textContent = 'Menampilkan seluruh jadwal yang tersusun.';
+      }
+
+      if (!STATE.jadwal.length) {
+        wrap.innerHTML = `
+          <div class="p-10 text-center text-slate-500">
+            <p class="font-bold text-navy-900 mb-1">Belum ada jadwal yang disusun.</p>
+            <p class="text-sm">Klik tombol <strong>Generate Jadwal Otomatis</strong> untuk mulai menyusun jadwal tanpa bentrok.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const map = {};
+      filtered.forEach(j => {
+        const key = `${j.hari}__${j.jam_ke}`;
+        if (!map[key]) map[key] = [];
+        map[key].push(j);
+      });
+
+      let html = '<table class="w-full min-w-[780px] border-collapse text-left"><thead><tr class="bg-navy-900 text-white">';
+      html += '<th class="py-3 px-3 text-xs font-bold uppercase tracking-wider border-r border-navy-800 w-20 text-center">Jam</th>';
+      DAYS.forEach(d => {
+        html += `<th class="py-3 px-3 text-xs font-bold uppercase tracking-wider border-r border-navy-800 last:border-r-0">${esc(d)}</th>`;
+      });
+      html += '</tr></thead><tbody class="divide-y divide-slate-200">';
+
+      PERIODS.forEach(p => {
+        html += `<tr class="align-top"><td class="py-3 px-2 bg-slate-100 font-bold text-navy-900 text-center text-xs border-r border-slate-200">Jam ${p}</td>`;
+        DAYS.forEach(d => {
+          const items = map[`${d}__${p}`] || [];
+          if (!items.length) {
+            html += '<td class="p-2 text-center text-slate-300 text-xs border-r border-slate-100 last:border-r-0">—</td>';
+          } else {
+            const cards = items.map(it => `
+              <div class="mb-1.5 last:mb-0 rounded-lg bg-slate-50 border border-slate-200 border-l-4 border-l-gold-500 p-2">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[11px] font-bold text-navy-900">${esc(it.nama_kelas)}</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-navy-900 text-gold-400">${esc(it.mapel)}</span>
+                </div>
+                <div class="text-[11px] text-slate-600 mt-1 truncate" title="${esc(it.nama_guru)}">${esc(it.nama_guru)}</div>
+              </div>
+            `).join('');
+            html += `<td class="p-2 border-r border-slate-100 last:border-r-0">${cards}</td>`;
+          }
+        });
+        html += '</tr>';
+      });
+
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLocal();
+      initSupabase();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
