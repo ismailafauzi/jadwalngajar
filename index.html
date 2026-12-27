@@ -156,7 +156,41 @@
     .select, .input { height: 38px; padding: 0 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 13.5px; outline: none; }
     .input-sm { width: 82px; text-align: center; padding: 0 8px; }
 
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(175px,1fr)); gap: 14px; align-items: end; }
+    /* Dropdown Cetak */
+    .print-dropdown { position: relative; display: inline-block; }
+    .print-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      min-width: 190px;
+      z-index: 60;
+      display: none;
+      overflow: hidden;
+    }
+    .print-menu.open { display: block; animation: fadeIn 0.15s ease; }
+    .print-menu button {
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--kop-green);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .print-menu button:last-child { border-bottom: 0; }
+    .print-menu button:hover { background: var(--surface-2); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(165px,1fr)); gap: 14px; align-items: end; }
     .field label { display: block; font-size: 12px; font-weight: 600; color: var(--kop-green); margin-bottom: 6px; }
     .field .input, .field .select { width: 100%; }
     .day-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -278,7 +312,15 @@
             </label>
             <button class="btn btn-outline btn-sm" onclick="resetKopImage()">Kop Bawaan</button>
             <button class="btn btn-gold" onclick="generateSchedule()">Susun Otomatis</button>
-            <button class="btn btn-green" onclick="printJadwalA4()">Cetak</button>
+
+            <!-- Menu Dropdown Cetak: PDF & CSV -->
+            <div class="print-dropdown">
+              <button class="btn btn-green" onclick="togglePrintMenu(event)">Cetak ▾</button>
+              <div class="print-menu" id="printMenu">
+                <button type="button" onclick="printJadwalA4()">📄 Cetak PDF (A4)</button>
+                <button type="button" onclick="exportJadwalCSV()">📊 Spreadsheets (CSV)</button>
+              </div>
+            </div>
           </div>
         </div>
         <div class="card-body">
@@ -330,14 +372,15 @@
               <div class="field"><label>ID Guru</label><input class="input" id="gId" placeholder="G01" required /></div>
               <div class="field"><label>Nama Guru</label><input class="input" id="gNama" placeholder="Nama lengkap & gelar" required /></div>
               <div class="field"><label>Mata Pelajaran (boleh 2+, pisah koma)</label><input class="input" id="gMapel" placeholder="Adab, Tajwid" required /></div>
-              <div class="field"><label>Batas Jam / Hari (bebas)</label><input class="input" type="number" id="gMax" min="1" value="6" required /></div>
+              <div class="field"><label>Batas Jam / Hari</label><input class="input" type="number" id="gMax" min="1" value="6" required /></div>
+              <div class="field"><label>Batas Jam / Pekan (opsional)</label><input class="input" type="number" id="gMaxPekan" min="1" placeholder="Bebas" /></div>
               <div class="field" style="grid-column: span 2;"><label>Hari Dihindari (boleh pilih lebih dari satu)</label><div class="day-chips" id="avoidChips"></div></div>
               <div><button class="btn btn-gold" type="submit" style="width:100%;">Simpan Guru</button></div>
             </div>
           </form>
         </div>
       </div>
-      <div class="card"><div class="card-head"><h2>Daftar Guru</h2></div><div class="table-scroll"><table><thead><tr><th>ID</th><th>Nama Guru</th><th>Mapel</th><th>Maks/Hari</th><th>Hari Dihindari</th><th>Terjadwal/Pekan</th><th>Aksi</th></tr></thead><tbody id="guruBody"></tbody></table></div></div>
+      <div class="card"><div class="card-head"><h2>Daftar Guru</h2></div><div class="table-scroll"><table><thead><tr><th>ID</th><th>Nama Guru</th><th>Mapel</th><th>Maks/Hari</th><th>Maks/Pekan</th><th>Hari Dihindari</th><th>Terjadwal/Pekan</th><th>Aksi</th></tr></thead><tbody id="guruBody"></tbody></table></div></div>
     </section>
 
     <section id="panel-kelas" class="panel">
@@ -359,7 +402,10 @@
 
     <section id="panel-kebutuhan" class="panel">
       <div class="card">
-        <div class="card-head"><h2>Atur Kebutuhan Jam per Kelas (Per Pekan)</h2></div>
+        <div class="card-head">
+          <h2 id="kebutuhanFormTitle">Atur Kebutuhan Jam per Kelas (Per Pekan)</h2>
+          <button class="btn btn-outline btn-sm" onclick="resetKebutuhanForm()">Bersihkan</button>
+        </div>
         <div class="card-body">
           <form id="kebutuhanForm" onsubmit="saveKebutuhan(event)">
             <div class="form-grid">
@@ -385,8 +431,27 @@
     const DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
     const CACHE_KEY = "jadwaluna_cache_kop_v2";
     const KOP_IMG_KEY = "jadwaluna_kop_img_v1";
+    const WEEKLY_LIMIT_KEY = "jadwaluna_guru_max_pekan_v1";
     const ICON_192 = "/icon-192.png?v=albashiroh2";
     const SEED = { periodsPerDay: 8, guru: [], kelas: [], kebutuhan: [], jadwal: [] };
+
+    let editingKebutuhanKey = null;
+
+    function loadWeeklyLimits() {
+      try { return JSON.parse(localStorage.getItem(WEEKLY_LIMIT_KEY) || "{}"); } catch (_) { return {}; }
+    }
+    function saveWeeklyLimit(idGuru, val) {
+      const map = loadWeeklyLimits();
+      if (val && Number(val) > 0) map[idGuru] = Number(val);
+      else delete map[idGuru];
+      localStorage.setItem(WEEKLY_LIMIT_KEY, JSON.stringify(map));
+    }
+
+    function togglePrintMenu(e) {
+      e.stopPropagation();
+      printMenu.classList.toggle("open");
+    }
+    document.addEventListener("click", () => printMenu?.classList.remove("open"));
 
     function kopHtml(customImg) {
       return `
@@ -452,8 +517,14 @@
     }
     function normalizeState(raw) {
       const m = Object.assign(JSON.parse(JSON.stringify(SEED)), raw || {});
+      const localWeekly = loadWeeklyLimits();
       m.periodsPerDay = Math.max(1, Number(m.periodsPerDay) || 8);
-      m.guru = (m.guru || []).map(g => ({ ...g, max_jam_hari: Math.max(1, Number(g.max_jam_hari) || 6), hari_hindari: parseAvoidDays(g.hari_hindari) }));
+      m.guru = (m.guru || []).map(g => ({
+        ...g,
+        max_jam_hari: Math.max(1, Number(g.max_jam_hari) || 6),
+        max_jam_pekan: Number(g.max_jam_pekan || localWeekly[g.id_guru] || 0) || null,
+        hari_hindari: parseAvoidDays(g.hari_hindari)
+      }));
       return m;
     }
     let state = loadCache();
@@ -464,6 +535,7 @@
     function esc(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
     function printJadwalA4() {
+      printMenu?.classList.remove("open");
       printFilterInfo.textContent = `${filterKelas.selectedOptions[0]?.textContent || "Semua Kelas"} · ${filterGuru.selectedOptions[0]?.textContent || "Semua Guru"}`;
       document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
@@ -471,6 +543,51 @@
       document.getElementById("panel-jadwal").classList.add("active");
       renderKop();
       window.print();
+    }
+
+    function csvCell(v) {
+      return `"${String(v ?? "").replace(/"/g, '""')}"`;
+    }
+
+    function exportJadwalCSV() {
+      printMenu?.classList.remove("open");
+      const fk = filterKelas.value, fg = filterGuru.value;
+      const rows = state.jadwal.filter(r => (!fk || r.id_kelas === fk) && (!fg || r.id_guru === fg));
+      if (!rows.length) { notify("Belum ada jadwal untuk diekspor."); return; }
+
+      const map = {};
+      let maxPeriod = Math.max(1, Number(state.periodsPerDay) || 8);
+      rows.forEach(r => {
+        (map[`${r.hari}__${r.jam_ke}`] = map[`${r.hari}__${r.jam_ke}`] || []).push(r);
+        maxPeriod = Math.max(maxPeriod, Number(r.jam_ke) || 0);
+      });
+
+      const lines = [];
+      const filterLabel = `${filterKelas.selectedOptions[0]?.textContent || "Semua Kelas"} | ${filterGuru.selectedOptions[0]?.textContent || "Semua Guru"}`;
+      lines.push(csvCell("JADWAL PELAJARAN - PONDOK PESANTREN AL-BASHIROH PURWAKARTA"));
+      lines.push(csvCell(filterLabel));
+      lines.push("");
+
+      lines.push(["Jam", ...DAYS].map(csvCell).join(","));
+      for (let p = 1; p <= maxPeriod; p++) {
+        const cols = [`Jam ${p}`];
+        DAYS.forEach(d => {
+          const list = map[`${d}__${p}`] || [];
+          cols.push(list.map(it => `${it.nama_kelas} - ${it.mapel} (${it.nama_guru})`).join("\n"));
+        });
+        lines.push(cols.map(csvCell).join(","));
+      }
+
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `jadwal-mengajar-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      notify("File CSV berhasil diunduh.");
     }
 
     function renderAvoidChips(selected = []) {
@@ -516,7 +633,10 @@
 
     async function pushAll() {
       try {
-        if (state.guru.length) { const { error } = await sb.from("guru").upsert(state.guru.map(g => ({ ...g, mapel: parseSubjects(g.mapel).join(", "), hari_hindari: parseAvoidDays(g.hari_hindari).join(", ") })), { onConflict: "id_guru" }); if (error) throw error; }
+        if (state.guru.length) {
+          const { error } = await sb.from("guru").upsert(state.guru.map(({ max_jam_pekan, ...g }) => ({ ...g, mapel: parseSubjects(g.mapel).join(", "), hari_hindari: parseAvoidDays(g.hari_hindari).join(", ") })), { onConflict: "id_guru" });
+          if (error) throw error;
+        }
         if (state.kelas.length) { const { error } = await sb.from("kelas").upsert(state.kelas, { onConflict: "id_kelas" }); if (error) throw error; }
         if (state.kebutuhan.length) { const { error } = await sb.from("kebutuhan_jam").upsert(state.kebutuhan.map(({ id_kelas, mapel, jam_per_minggu }) => ({ id_kelas, mapel, jam_per_minggu })), { onConflict: "id_kelas,mapel" }); if (error) throw error; }
         await sb.from("jadwal").delete().neq("id", 0);
@@ -527,15 +647,45 @@
 
     async function saveGuru(e) {
       e.preventDefault();
-      const row = { id_guru: gId.value.trim(), nama_guru: gNama.value.trim(), mapel: parseSubjects(gMapel.value).join(", "), max_jam_hari: Math.max(1, Number(gMax.value) || 6), hari_hindari: getSelectedAvoidDays() };
+      const maxPekanVal = gMaxPekan.value ? Math.max(1, Number(gMaxPekan.value)) : null;
+      const row = {
+        id_guru: gId.value.trim(),
+        nama_guru: gNama.value.trim(),
+        mapel: parseSubjects(gMapel.value).join(", "),
+        max_jam_hari: Math.max(1, Number(gMax.value) || 6),
+        max_jam_pekan: maxPekanVal,
+        hari_hindari: getSelectedAvoidDays()
+      };
+      saveWeeklyLimit(row.id_guru, maxPekanVal);
       const i = state.guru.findIndex(x => x.id_guru === row.id_guru);
       if (i >= 0) state.guru[i] = row; else state.guru.push(row);
       saveCache(); render(); resetGuruForm();
-      try { await sb.from("guru").upsert({ ...row, hari_hindari: row.hari_hindari.join(", ") }, { onConflict: "id_guru" }); setSync(true, "Tersinkron"); notify("Data guru tersimpan."); } catch (_) {}
+      try {
+        const { max_jam_pekan, ...dbRow } = row;
+        await sb.from("guru").upsert({ ...dbRow, hari_hindari: row.hari_hindari.join(", ") }, { onConflict: "id_guru" });
+        setSync(true, "Tersinkron"); notify("Data guru tersimpan.");
+      } catch (_) {}
     }
-    function editGuru(id) { const g = state.guru.find(x => x.id_guru === id); if (!g) return; guruFormTitle.textContent = "Edit Guru · " + g.id_guru; gId.value = g.id_guru; gNama.value = g.nama_guru; gMapel.value = g.mapel; gMax.value = g.max_jam_hari; renderAvoidChips(g.hari_hindari); }
-    function resetGuruForm() { guruForm.reset(); gMax.value = 6; guruFormTitle.textContent = "Tambah Guru"; renderAvoidChips([]); }
-    async function deleteGuru(id) { if (!confirm("Hapus guru " + id + "?")) return; state.guru = state.guru.filter(x => x.id_guru !== id); saveCache(); render(); try { await sb.from("guru").delete().eq("id_guru", id); } catch (_) {} }
+    function editGuru(id) {
+      const g = state.guru.find(x => x.id_guru === id);
+      if (!g) return;
+      guruFormTitle.textContent = "Edit Guru · " + g.id_guru;
+      gId.value = g.id_guru;
+      gNama.value = g.nama_guru;
+      gMapel.value = g.mapel;
+      gMax.value = g.max_jam_hari;
+      gMaxPekan.value = g.max_jam_pekan || "";
+      renderAvoidChips(g.hari_hindari);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function resetGuruForm() { guruForm.reset(); gMax.value = 6; gMaxPekan.value = ""; guruFormTitle.textContent = "Tambah Guru"; renderAvoidChips([]); }
+    async function deleteGuru(id) {
+      if (!confirm("Hapus guru " + id + "?")) return;
+      saveWeeklyLimit(id, null);
+      state.guru = state.guru.filter(x => x.id_guru !== id);
+      saveCache(); render();
+      try { await sb.from("guru").delete().eq("id_guru", id); } catch (_) {}
+    }
 
     async function saveKelas(e) {
       e.preventDefault();
@@ -552,12 +702,40 @@
     async function saveKebutuhan(e) {
       e.preventDefault();
       const row = { id_kelas: bKelas.value, mapel: bMapel.value.trim(), jam_per_minggu: Math.max(1, Number(bJam.value) || 2) };
+      if (editingKebutuhanKey) {
+        const old = editingKebutuhanKey;
+        if (old.id_kelas !== row.id_kelas || old.mapel.toLowerCase() !== row.mapel.toLowerCase()) {
+          state.kebutuhan = state.kebutuhan.filter(x => !(x.id_kelas === old.id_kelas && x.mapel === old.mapel));
+          try { await sb.from("kebutuhan_jam").delete().eq("id_kelas", old.id_kelas).eq("mapel", old.mapel); } catch (_) {}
+        }
+      }
       const i = state.kebutuhan.findIndex(x => x.id_kelas === row.id_kelas && x.mapel.toLowerCase() === row.mapel.toLowerCase());
       if (i >= 0) state.kebutuhan[i] = row; else state.kebutuhan.push(row);
-      saveCache(); render(); kebutuhanForm.reset(); bJam.value = 2;
+      saveCache(); render(); resetKebutuhanForm();
       try { await sb.from("kebutuhan_jam").upsert(row, { onConflict: "id_kelas,mapel" }); setSync(true, "Tersinkron"); notify("Kebutuhan jam tersimpan."); } catch (_) {}
     }
-    async function deleteKebutuhan(idKelas, mapel) { if (!confirm("Hapus kebutuhan " + mapel + "?")) return; state.kebutuhan = state.kebutuhan.filter(x => !(x.id_kelas === idKelas && x.mapel === mapel)); saveCache(); render(); try { await sb.from("kebutuhan_jam").delete().eq("id_kelas", idKelas).eq("mapel", mapel); } catch (_) {} }
+    function editKebutuhan(idKelas, mapel) {
+      const b = state.kebutuhan.find(x => x.id_kelas === idKelas && x.mapel === mapel);
+      if (!b) return;
+      editingKebutuhanKey = { id_kelas: b.id_kelas, mapel: b.mapel };
+      kebutuhanFormTitle.textContent = `Edit Kebutuhan · ${b.mapel}`;
+      bKelas.value = b.id_kelas;
+      bMapel.value = b.mapel;
+      bJam.value = b.jam_per_minggu;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function resetKebutuhanForm() {
+      editingKebutuhanKey = null;
+      kebutuhanForm.reset();
+      bJam.value = 2;
+      kebutuhanFormTitle.textContent = "Atur Kebutuhan Jam per Kelas (Per Pekan)";
+    }
+    async function deleteKebutuhan(idKelas, mapel) {
+      if (!confirm("Hapus kebutuhan " + mapel + "?")) return;
+      state.kebutuhan = state.kebutuhan.filter(x => !(x.id_kelas === idKelas && x.mapel === mapel));
+      saveCache(); render();
+      try { await sb.from("kebutuhan_jam").delete().eq("id_kelas", idKelas).eq("mapel", mapel); } catch (_) {}
+    }
 
     function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -574,12 +752,20 @@
       const maxPerClass = Math.max(1, ...state.kelas.map(k => state.kebutuhan.filter(b => b.id_kelas === k.id_kelas).reduce((a, b) => a + (Number(b.jam_per_minggu) || 0), 0)));
       if (periods * DAYS.length < maxPerClass) { periods = Math.ceil(maxPerClass / DAYS.length); state.periodsPerDay = periods; periodsPerDay.value = periods; }
       const grid = {}; state.kelas.forEach(k => { grid[k.id_kelas] = Array.from({ length: DAYS.length }, () => Array(periods).fill(null)); });
-      const busy = {}, daily = {}; state.guru.forEach(g => { busy[g.id_guru] = Array.from({ length: DAYS.length }, () => Array(periods).fill(false)); daily[g.id_guru] = Array(DAYS.length).fill(0); });
+      const busy = {}, daily = {}, weekly = {};
+      state.guru.forEach(g => {
+        busy[g.id_guru] = Array.from({ length: DAYS.length }, () => Array(periods).fill(false));
+        daily[g.id_guru] = Array(DAYS.length).fill(0);
+        weekly[g.id_guru] = 0;
+      });
       let iter = 0; const maxIter = Math.max(120000, slots.length * 600);
-      function canPlace(s, d, p, g, strictAvoid, strictDaily) {
+      function canPlace(s, d, p, g, strictAvoid, strictLimit) {
         if (grid[s.id_kelas][d][p] || busy[g.id_guru][d][p]) return false;
         if (strictAvoid && new Set(parseAvoidDays(g.hari_hindari).map(x => x.toLowerCase())).has(DAYS[d].toLowerCase())) return false;
-        if (strictDaily && daily[g.id_guru][d] >= (Number(g.max_jam_hari) || 6)) return false;
+        if (strictLimit) {
+          if (daily[g.id_guru][d] >= (Number(g.max_jam_hari) || 6)) return false;
+          if (g.max_jam_pekan && weekly[g.id_guru] >= Number(g.max_jam_pekan)) return false;
+        }
         return true;
       }
       function solve(idx) {
@@ -590,9 +776,9 @@
           if (grid[s.id_kelas][d][p]) continue;
           for (const g of shuffle(s.cands)) {
             if (!canPlace(s, d, p, g, true, true)) continue;
-            grid[s.id_kelas][d][p] = { mapel: s.mapel, g }; busy[g.id_guru][d][p] = true; daily[g.id_guru][d]++;
+            grid[s.id_kelas][d][p] = { mapel: s.mapel, g }; busy[g.id_guru][d][p] = true; daily[g.id_guru][d]++; weekly[g.id_guru]++;
             if (solve(idx + 1)) return true;
-            grid[s.id_kelas][d][p] = null; busy[g.id_guru][d][p] = false; daily[g.id_guru][d]--;
+            grid[s.id_kelas][d][p] = null; busy[g.id_guru][d][p] = false; daily[g.id_guru][d]--; weekly[g.id_guru]--;
           }
         }
         return false;
@@ -619,8 +805,8 @@
       guruBody.innerHTML = state.guru.map(g => {
         const avoids = parseAvoidDays(g.hari_hindari);
         const subjects = parseSubjects(g.mapel);
-        return `<tr><td><span class="badge">${esc(g.id_guru)}</span></td><td><strong>${esc(g.nama_guru)}</strong></td><td>${subjects.map(s => `<span class="chip-mapel">${esc(s)}</span>`).join("") || "—"}</td><td>${esc(g.max_jam_hari)} JP</td><td>${avoids.length ? avoids.map(d => `<span class="chip-mini">${esc(d)}</span>`).join("") : "—"}</td><td><strong>${countByGuru[g.id_guru] || 0}</strong> JP</td><td class="row-actions"><button class="btn btn-outline btn-sm" onclick="editGuru('${esc(g.id_guru)}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteGuru('${esc(g.id_guru)}')">Hapus</button></td></tr>`;
-      }).join("") || `<tr><td colspan="7" style="text-align:center;color:#94a39e;">Belum ada data guru.</td></tr>`;
+        return `<tr><td><span class="badge">${esc(g.id_guru)}</span></td><td><strong>${esc(g.nama_guru)}</strong></td><td>${subjects.map(s => `<span class="chip-mapel">${esc(s)}</span>`).join("") || "—"}</td><td>${esc(g.max_jam_hari)} JP</td><td>${g.max_jam_pekan ? `${esc(g.max_jam_pekan)} JP` : "—"}</td><td>${avoids.length ? avoids.map(d => `<span class="chip-mini">${esc(d)}</span>`).join("") : "—"}</td><td><strong>${countByGuru[g.id_guru] || 0}</strong> JP</td><td class="row-actions"><button class="btn btn-outline btn-sm" onclick="editGuru('${esc(g.id_guru)}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteGuru('${esc(g.id_guru)}')">Hapus</button></td></tr>`;
+      }).join("") || `<tr><td colspan="8" style="text-align:center;color:#94a39e;">Belum ada data guru.</td></tr>`;
 
       kelasBody.innerHTML = state.kelas.map(k => {
         const total = state.kebutuhan.filter(b => b.id_kelas === k.id_kelas).reduce((a, b) => a + (Number(b.jam_per_minggu) || 0), 0);
@@ -633,7 +819,7 @@
       const classMap = Object.fromEntries(state.kelas.map(k => [k.id_kelas, k.nama_kelas]));
       kebutuhanBody.innerHTML = state.kebutuhan.map(b => {
         const cands = state.guru.filter(g => teacherHasSubject(g, b.mapel)).map(g => g.nama_guru);
-        return `<tr><td><strong>${esc(classMap[b.id_kelas] || b.id_kelas)}</strong></td><td>${esc(b.mapel)}</td><td>${esc(b.jam_per_minggu)} JP</td><td>${cands.length ? esc(cands.join(", ")) : '<span style="color:#dc2626;">Belum ada guru</span>'}</td><td><button class="btn btn-danger btn-sm" onclick="deleteKebutuhan('${esc(b.id_kelas)}','${esc(b.mapel)}')">Hapus</button></td></tr>`;
+        return `<tr><td><strong>${esc(classMap[b.id_kelas] || b.id_kelas)}</strong></td><td>${esc(b.mapel)}</td><td>${esc(b.jam_per_minggu)} JP</td><td>${cands.length ? esc(cands.join(", ")) : '<span style="color:#dc2626;">Belum ada guru</span>'}</td><td class="row-actions"><button class="btn btn-outline btn-sm" onclick="editKebutuhan('${esc(b.id_kelas)}','${esc(b.mapel)}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteKebutuhan('${esc(b.id_kelas)}','${esc(b.mapel)}')">Hapus</button></td></tr>`;
       }).join("") || `<tr><td colspan="5" style="text-align:center;color:#94a39e;">Belum ada kebutuhan jam.</td></tr>`;
 
       const curK = filterKelas.value, curG = filterGuru.value;
