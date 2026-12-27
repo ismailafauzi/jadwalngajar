@@ -3,34 +3,42 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SiJadwal — Pembagian Jadwal Mengajar Guru</title>
+  <meta name="theme-color" content="#2E2A8E" />
+  <title>jadwaluna — Pembagian Jadwal Mengajar Guru</title>
+
+  <!-- Favicon & App Icon (jadwaluna) -->
+  <link id="faviconSvg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234640BA'/%3E%3Cstop offset='100%25' stop-color='%23232070'/%3E%3C/linearGradient%3E%3ClinearGradient id='hdr' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23F36B4F'/%3E%3Cstop offset='100%25' stop-color='%23E13B57'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23bg)'/%3E%3Crect x='24' y='30' width='80' height='74' rx='14' fill='%23FFFFFF'/%3E%3Cpath d='M24 44a14 14 0 0 1 14-14h52a14 14 0 0 1 14 14v14H24z' fill='url(%23hdr)'/%3E%3Cg fill='%232E5D74'%3E%3Crect x='38' y='18' width='8' height='22' rx='4'/%3E%3Crect x='60' y='18' width='8' height='22' rx='4'/%3E%3Crect x='82' y='18' width='8' height='22' rx='4'/%3E%3Crect x='56' y='65' width='11' height='11' rx='2.5'/%3E%3Crect x='72' y='65' width='11' height='11' rx='2.5'/%3E%3Crect x='88' y='65' width='11' height='11' rx='2.5'/%3E%3Crect x='40' y='81' width='11' height='11' rx='2.5'/%3E%3Crect x='56' y='81' width='11' height='11' rx='2.5'/%3E%3Crect x='88' y='81' width='11' height='11' rx='2.5'/%3E%3C/g%3E%3Ccircle cx='77.5' cy='86.5' r='8.5' fill='none' stroke='%232E5D74' stroke-width='2.4'/%3E%3Cpath d='M74 86.7l2.5 2.5 4.5-5' fill='none' stroke='%232E5D74' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234640BA'/%3E%3Cstop offset='100%25' stop-color='%23232070'/%3E%3C/linearGradient%3E%3ClinearGradient id='hdr' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23F36B4F'/%3E%3Cstop offset='100%25' stop-color='%23E13B57'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23bg)'/%3E%3Crect x='24' y='30' width='80' height='74' rx='14' fill='%23FFFFFF'/%3E%3Cpath d='M24 44a14 14 0 0 1 14-14h52a14 14 0 0 1 14 14v14H24z' fill='url(%23hdr)'/%3E%3Cg fill='%232E5D74'%3E%3Crect x='38' y='18' width='8' height='22' rx='4'/%3E%3Crect x='60' y='18' width='8' height='22' rx='4'/%3E%3Crect x='82' y='18' width='8' height='22' rx='4'/%3E%3Crect x='56' y='65' width='11' height='11' rx='2.5'/%3E%3Crect x='72' y='65' width='11' height='11' rx='2.5'/%3E%3Crect x='88' y='65' width='11' height='11' rx='2.5'/%3E%3Crect x='40' y='81' width='11' height='11' rx='2.5'/%3E%3Crect x='56' y='81' width='11' height='11' rx='2.5'/%3E%3Crect x='88' y='81' width='11' height='11' rx='2.5'/%3E%3C/g%3E%3Ccircle cx='77.5' cy='86.5' r='8.5' fill='none' stroke='%232E5D74' stroke-width='2.4'/%3E%3Cpath d='M74 86.7l2.5 2.5 4.5-5' fill='none' stroke='%232E5D74' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --navy-950: #070d1a;
-      --navy-900: #0f172a;
-      --navy-800: #162238;
-      --navy-700: #1f304d;
-      --gold-600: #b89122;
-      --gold-500: #d4af37;
-      --gold-400: #f3d263;
-      --gold-tint: rgba(212, 175, 55, 0.14);
-      --bg: #f3f5f9;
+      --indigo-950: #191654;
+      --indigo-900: #242173;
+      --indigo-800: #312c96;
+      --indigo-600: #4640ba;
+      --coral-600: #d93854;
+      --coral-500: #ef534f;
+      --coral-tint: rgba(239, 83, 79, 0.12);
+      --teal-700: #2b586e;
+      --teal-tint: rgba(43, 88, 110, 0.11);
+      --indigo-tint: rgba(70, 64, 186, 0.11);
+
+      --bg: #f2f4fb;
       --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --ink: #0f172a;
-      --ink-muted: #5c6b82;
-      --line: #e2e8f0;
+      --surface-2: #f7f8fd;
+      --ink: #181a38;
+      --ink-muted: #5b6282;
+      --line: #dfe4f2;
       --danger: #dc2626;
       --danger-bg: #fef2f2;
-      --ok: #059669;
-      --warn: #d97706;
+
       --radius-sm: 10px;
       --radius-md: 14px;
       --radius-lg: 20px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 10px 30px -10px rgba(15, 23, 42, 0.12);
-      --shadow-lg: 0 22px 48px -18px rgba(7, 13, 26, 0.35);
+      --shadow-sm: 0 2px 6px rgba(36, 33, 115, 0.05);
+      --shadow-md: 0 12px 30px -12px rgba(36, 33, 115, 0.14);
+      --shadow-lg: 0 24px 52px -18px rgba(25, 22, 84, 0.38);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -39,7 +47,8 @@
       margin: 0;
       font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background:
-        radial-gradient(1200px 420px at 50% -80px, rgba(212, 175, 55, 0.14), transparent 70%),
+        radial-gradient(1100px 420px at 18% -90px, rgba(70, 64, 186, 0.18), transparent 68%),
+        radial-gradient(900px 360px at 85% -80px, rgba(239, 83, 79, 0.12), transparent 65%),
         var(--bg);
       color: var(--ink);
       line-height: 1.5;
@@ -51,16 +60,16 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(15, 23, 42, 0.92);
+      background: linear-gradient(135deg, rgba(25, 22, 84, 0.96), rgba(49, 44, 150, 0.95));
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       color: #fff;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.32);
+      border-bottom: 2px solid var(--coral-500);
     }
     .topbar-inner {
       max-width: 1360px;
       margin: 0 auto;
-      padding: 14px 20px;
+      padding: 13px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -73,31 +82,33 @@
       gap: 12px;
       min-width: 0;
     }
-    .brand-mark {
-      width: 40px;
-      height: 40px;
+    .brand-logo {
+      width: 44px;
+      height: 44px;
       flex: 0 0 auto;
       border-radius: 12px;
-      background: linear-gradient(145deg, var(--gold-400), var(--gold-600));
-      color: var(--navy-950);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 15px;
-      letter-spacing: -0.02em;
-      box-shadow: 0 6px 16px rgba(212, 175, 55, 0.28);
+      box-shadow: 0 8px 18px rgba(15, 13, 56, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.18);
+      display: block;
     }
     .brand-title {
       margin: 0;
-      font-size: clamp(16px, 2vw, 19px);
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      line-height: 1.2;
+      font-size: clamp(18px, 2.2vw, 22px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .brand-check {
+      color: #ff9c94;
+      font-size: 15px;
+      transform: translateY(-5px);
     }
     .brand-sub {
-      margin: 2px 0 0;
+      margin: 3px 0 0;
       font-size: 12px;
-      color: #94a3b8;
+      color: #d7daf5;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -118,18 +129,18 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
-      color: #e2e8f0;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f1f3ff;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
     }
     .pulse {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #94a3b8;
+      background: #cbd5e1;
     }
-    .pulse.ok { background: #10b981; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2); }
-    .pulse.warn { background: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2); }
+    .pulse.ok { background: #34d399; box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.22); }
+    .pulse.warn { background: #fbbf24; box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.22); }
 
     /* Buttons */
     .btn {
@@ -144,34 +155,34 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease, filter 0.16s ease;
       white-space: nowrap;
       touch-action: manipulation;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-gold {
-      background: linear-gradient(145deg, var(--gold-400), var(--gold-500));
-      color: var(--navy-950);
-      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.28);
+    .btn-coral {
+      background: linear-gradient(135deg, var(--coral-500), var(--coral-600));
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(217, 56, 84, 0.3);
     }
-    .btn-gold:hover { filter: brightness(1.04); }
-    .btn-navy {
-      background: var(--navy-900);
+    .btn-coral:hover { filter: brightness(1.05); }
+    .btn-indigo {
+      background: var(--indigo-900);
       color: #fff;
     }
-    .btn-navy:hover { background: var(--navy-700); }
+    .btn-indigo:hover { background: var(--indigo-800); }
     .btn-ghost {
-      background: rgba(255, 255, 255, 0.08);
-      color: #f8fafc;
-      border-color: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.22);
     }
-    .btn-ghost:hover { background: rgba(255, 255, 255, 0.14); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.18); }
     .btn-outline {
       background: var(--surface);
-      color: var(--navy-900);
+      color: var(--indigo-900);
       border-color: var(--line);
     }
-    .btn-outline:hover { border-color: var(--navy-700); background: var(--surface-2); }
+    .btn-outline:hover { border-color: var(--indigo-600); background: var(--surface-2); }
     .btn-danger {
       background: var(--danger-bg);
       color: var(--danger);
@@ -208,7 +219,7 @@
       position: absolute;
       inset: 0 auto 0 0;
       width: 4px;
-      background: linear-gradient(180deg, var(--gold-400), var(--gold-600));
+      background: linear-gradient(180deg, var(--coral-500), var(--indigo-600));
     }
     .kpi-label {
       font-size: 11.5px;
@@ -222,7 +233,7 @@
       font-size: clamp(22px, 3vw, 30px);
       font-weight: 800;
       letter-spacing: -0.03em;
-      color: var(--navy-900);
+      color: var(--indigo-900);
       font-variant-numeric: tabular-nums;
     }
 
@@ -253,11 +264,11 @@
       cursor: pointer;
       transition: all 0.16s ease;
     }
-    .nav-tab:hover { color: var(--navy-900); background: var(--surface-2); }
+    .nav-tab:hover { color: var(--indigo-900); background: var(--indigo-tint); }
     .nav-tab.active {
-      background: var(--navy-900);
-      color: var(--gold-400);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+      background: linear-gradient(135deg, var(--indigo-900), var(--indigo-600));
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(36, 33, 115, 0.24);
     }
 
     /* Panels & Cards */
@@ -274,7 +285,7 @@
       overflow: hidden;
     }
     .card-head {
-      padding: 18px 22px;
+      padding: 17px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -288,7 +299,7 @@
       font-size: 16px;
       font-weight: 700;
       letter-spacing: -0.01em;
-      color: var(--navy-900);
+      color: var(--indigo-900);
     }
     .card-body { padding: 20px 22px; }
 
@@ -311,8 +322,8 @@
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .select:focus, .input:focus {
-      border-color: var(--gold-500);
-      box-shadow: 0 0 0 3px var(--gold-tint);
+      border-color: var(--indigo-600);
+      box-shadow: 0 0 0 3px var(--indigo-tint);
     }
 
     /* Form Grid */
@@ -326,12 +337,12 @@
       display: block;
       font-size: 12px;
       font-weight: 600;
-      color: var(--navy-800);
+      color: var(--indigo-900);
       margin-bottom: 6px;
     }
     .field .input, .field .select { width: 100%; }
 
-    /* Table (Desktop & Tablet) */
+    /* Table */
     .table-scroll {
       width: 100%;
       overflow-x: auto;
@@ -344,15 +355,15 @@
       min-width: 720px;
     }
     th {
-      background: var(--navy-900);
-      color: var(--gold-400);
+      background: var(--indigo-900);
+      color: #fff;
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       padding: 12px 14px;
       text-align: left;
-      border-bottom: 2px solid var(--gold-500);
+      border-bottom: 3px solid var(--coral-500);
       white-space: nowrap;
     }
     td {
@@ -361,34 +372,34 @@
       border-bottom: 1px solid var(--line);
       vertical-align: top;
     }
-    tbody tr:hover td { background: #fbfcfe; }
+    tbody tr:hover td { background: var(--surface-2); }
 
-    /* Matrix cells */
+    /* Matrix slots */
     .slot {
       background: var(--surface-2);
-      border: 1px solid #e6ecf3;
-      border-left: 3px solid var(--gold-500);
+      border: 1px solid var(--line);
+      border-left: 3.5px solid var(--coral-500);
       border-radius: 8px;
       padding: 7px 9px;
       margin-bottom: 6px;
     }
     .slot:last-child { margin-bottom: 0; }
-    .slot-title { font-weight: 700; font-size: 12.5px; color: var(--navy-900); }
-    .slot-sub { font-size: 11.5px; color: var(--ink-muted); margin-top: 1px; }
-    .slot-empty { color: #94a3b8; font-size: 12px; }
+    .slot-title { font-weight: 700; font-size: 12.5px; color: var(--indigo-900); }
+    .slot-sub { font-size: 11.5px; color: var(--teal-700); margin-top: 1px; font-weight: 500; }
+    .slot-empty { color: #9aa2c2; font-size: 12px; }
 
     .badge {
       display: inline-block;
       padding: 3px 9px;
       border-radius: 999px;
       font-size: 11.5px;
-      font-weight: 600;
-      background: var(--gold-tint);
-      color: var(--navy-800);
+      font-weight: 700;
+      background: var(--teal-tint);
+      color: var(--teal-700);
     }
     .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    /* Mobile Schedule Cards (HP portrait) */
+    /* Mobile Schedule Cards */
     .mobile-schedule { display: none; }
     .day-block {
       border: 1px solid var(--line);
@@ -398,12 +409,12 @@
       background: var(--surface);
     }
     .day-head {
-      background: var(--navy-900);
-      color: var(--gold-400);
+      background: linear-gradient(135deg, var(--indigo-900), var(--indigo-600));
+      color: #fff;
       padding: 10px 14px;
       font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.03em;
+      border-bottom: 2px solid var(--coral-500);
     }
     .period-row {
       display: grid;
@@ -414,7 +425,7 @@
       align-items: start;
     }
     .period-row:last-child { border-bottom: 0; }
-    .period-tag { font-size: 12px; font-weight: 700; color: var(--ink-muted); padding-top: 4px; }
+    .period-tag { font-size: 12px; font-weight: 700; color: var(--indigo-800); padding-top: 4px; }
 
     /* Toast */
     .toast {
@@ -422,11 +433,11 @@
       left: 50%;
       bottom: 22px;
       transform: translate(-50%, 16px);
-      background: var(--navy-950);
+      background: var(--indigo-950);
       color: #fff;
       padding: 11px 18px;
       border-radius: 999px;
-      border: 1px solid rgba(212, 175, 55, 0.55);
+      border: 1px solid rgba(239, 83, 79, 0.7);
       box-shadow: var(--shadow-lg);
       font-size: 13px;
       font-weight: 500;
@@ -439,7 +450,6 @@
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-    /* Responsive Breakpoints */
     @media (max-width: 900px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .card-head, .card-body { padding: 15px 16px; }
@@ -455,7 +465,6 @@
       .controls { width: 100%; }
       .controls .select, .controls .btn { flex: 1 1 140px; }
     }
-
     @media print {
       .topbar, .nav-wrap, .no-print, .toast { display: none !important; }
       body { background: #fff; }
@@ -463,7 +472,7 @@
       .card { box-shadow: none; border: 0; }
       .desktop-schedule { display: block !important; }
       .mobile-schedule { display: none !important; }
-      th { background: #0f172a !important; color: #f3d263 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      th { background: #242173 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
 </head>
@@ -471,9 +480,36 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-mark">SJ</div>
+        <svg class="brand-logo" viewBox="0 0 128 128" aria-label="Logo jadwaluna">
+          <defs>
+            <linearGradient id="jlBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4e47c9" />
+              <stop offset="100%" stop-color="#221e6d" />
+            </linearGradient>
+            <linearGradient id="jlHdr" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#f67252" />
+              <stop offset="100%" stop-color="#df3758" />
+            </linearGradient>
+          </defs>
+          <rect width="128" height="128" rx="28" fill="url(#jlBg)" />
+          <rect x="24" y="30" width="80" height="74" rx="14" fill="#ffffff" />
+          <path d="M24 44a14 14 0 0 1 14-14h52a14 14 0 0 1 14 14v14H24z" fill="url(#jlHdr)" />
+          <g fill="#2b586e">
+            <rect x="38" y="18" width="8" height="22" rx="4" />
+            <rect x="60" y="18" width="8" height="22" rx="4" />
+            <rect x="82" y="18" width="8" height="22" rx="4" />
+            <rect x="56" y="65" width="11" height="11" rx="2.5" />
+            <rect x="72" y="65" width="11" height="11" rx="2.5" />
+            <rect x="88" y="65" width="11" height="11" rx="2.5" />
+            <rect x="40" y="81" width="11" height="11" rx="2.5" />
+            <rect x="56" y="81" width="11" height="11" rx="2.5" />
+            <rect x="88" y="81" width="11" height="11" rx="2.5" />
+          </g>
+          <circle cx="77.5" cy="86.5" r="8.5" fill="none" stroke="#2b586e" stroke-width="2.4" />
+          <path d="M74 86.7l2.5 2.5 4.5-5" fill="none" stroke="#2b586e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
         <div>
-          <h1 class="brand-title">SiJadwal Sekolah</h1>
+          <h1 class="brand-title">jadwaluna<span class="brand-check">✓</span></h1>
           <p class="brand-sub">Penjadwalan Mengajar Guru Anti-Bentrok</p>
         </div>
       </div>
@@ -483,7 +519,7 @@
           <span id="syncLabel">Memuat...</span>
         </div>
         <button class="btn btn-ghost btn-sm" onclick="pullData()">Muat Ulang</button>
-        <button class="btn btn-gold btn-sm" onclick="pushAll()">Sinkronkan</button>
+        <button class="btn btn-coral btn-sm" onclick="pushAll()">Sinkronkan</button>
       </div>
     </div>
   </header>
@@ -527,8 +563,8 @@
             <select class="select" id="filterGuru" onchange="renderJadwal()">
               <option value="">Semua Guru</option>
             </select>
-            <button class="btn btn-gold" onclick="generateSchedule()">Susun Otomatis</button>
-            <button class="btn btn-navy" onclick="window.print()">Cetak</button>
+            <button class="btn btn-coral" onclick="generateSchedule()">Susun Otomatis</button>
+            <button class="btn btn-indigo" onclick="window.print()">Cetak</button>
           </div>
         </div>
         <div class="card-body">
@@ -576,7 +612,7 @@
                 </select>
               </div>
               <div>
-                <button class="btn btn-gold" type="submit" style="width:100%;">Simpan Guru</button>
+                <button class="btn btn-coral" type="submit" style="width:100%;">Simpan Guru</button>
               </div>
             </div>
           </form>
@@ -626,7 +662,7 @@
                 <input class="input" id="kTingkat" placeholder="7" />
               </div>
               <div>
-                <button class="btn btn-gold" type="submit" style="width:100%;">Simpan Kelas</button>
+                <button class="btn btn-coral" type="submit" style="width:100%;">Simpan Kelas</button>
               </div>
             </div>
           </form>
@@ -673,7 +709,7 @@
                 <input class="input" type="number" id="bJam" min="1" max="20" value="2" required />
               </div>
               <div>
-                <button class="btn btn-gold" type="submit" style="width:100%;">Simpan Kebutuhan</button>
+                <button class="btn btn-coral" type="submit" style="width:100%;">Simpan Kebutuhan</button>
               </div>
             </div>
           </form>
@@ -709,7 +745,7 @@
 
     const DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
     const PERIODS = 8;
-    const CACHE_KEY = "sijadwal_cache_v3";
+    const CACHE_KEY = "jadwaluna_cache_v1";
 
     const SEED = {
       guru: [
@@ -1021,7 +1057,7 @@
             <button class="btn btn-danger btn-sm" onclick="deleteGuru('${esc(g.id_guru)}')">Hapus</button>
           </td>
         </tr>
-      `).join("") || `<tr><td colspan="6" style="text-align:center;color:#94a3b8;">Belum ada data guru.</td></tr>`;
+      `).join("") || `<tr><td colspan="6" style="text-align:center;color:#9aa2c2;">Belum ada data guru.</td></tr>`;
 
       kelasBody.innerHTML = state.kelas.map(k => {
         const total = state.kebutuhan.filter(b => b.id_kelas === k.id_kelas).reduce((a, b) => a + (Number(b.jam_per_minggu) || 0), 0);
@@ -1037,7 +1073,7 @@
             </td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="5" style="text-align:center;color:#94a3b8;">Belum ada data kelas.</td></tr>`;
+      }).join("") || `<tr><td colspan="5" style="text-align:center;color:#9aa2c2;">Belum ada data kelas.</td></tr>`;
 
       bKelas.innerHTML = state.kelas.map(k => `<option value="${esc(k.id_kelas)}">${esc(k.nama_kelas)}</option>`).join("");
       mapelOpts.innerHTML = [...new Set(state.guru.map(g => g.mapel))].map(m => `<option value="${esc(m)}">`).join("");
@@ -1054,7 +1090,7 @@
             <td><button class="btn btn-danger btn-sm" onclick="deleteKebutuhan('${esc(b.id_kelas)}','${esc(b.mapel)}')">Hapus</button></td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="5" style="text-align:center;color:#94a3b8;">Belum ada kebutuhan jam.</td></tr>`;
+      }).join("") || `<tr><td colspan="5" style="text-align:center;color:#9aa2c2;">Belum ada kebutuhan jam.</td></tr>`;
 
       const curK = filterKelas.value, curG = filterGuru.value;
       filterKelas.innerHTML = '<option value="">Semua Kelas</option>' + state.kelas.map(k => `<option value="${esc(k.id_kelas)}">${esc(k.nama_kelas)}</option>`).join("");
@@ -1088,7 +1124,7 @@
           if (!list.length) continue;
           items.push(`<div class="period-row"><div class="period-tag">Jam ${p}</div><div>${list.map(it => `<div class="slot"><div class="slot-title">${esc(it.nama_kelas)} · ${esc(it.mapel)}</div><div class="slot-sub">${esc(it.nama_guru)}</div></div>`).join("")}</div></div>`);
         }
-        return `<div class="day-block"><div class="day-head">${d}</div>${items.join("") || '<div style="padding:12px 14px;color:#94a3b8;font-size:13px;">Kosong</div>'}</div>`;
+        return `<div class="day-block"><div class="day-head">${d}</div>${items.join("") || '<div style="padding:12px 14px;color:#9aa2c2;font-size:13px;">Kosong</div>'}</div>`;
       }).join("");
     }
 
