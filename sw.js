@@ -1,8 +1,10 @@
-const CACHE_NAME = 'jadwaluna-pwa-v1';
+const CACHE_NAME = 'jadwaluna-pwa-v2';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -27,7 +29,7 @@ self.addEventListener('fetch', (event) => {
     fetch(event.request)
       .then((res) => {
         const clone = res.clone();
-        if (event.request.url.startsWith(self.location.origin)) {
+        if (event.request.url.startsWith(self.location.origin) && res.ok) {
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
         return res;
