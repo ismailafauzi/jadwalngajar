@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2E2A8E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="jadwaluna" />
   <title>jadwaluna — Pembagian Jadwal Mengajar Guru</title>
 
   <!-- Favicon & App Icon (jadwaluna) -->
@@ -55,6 +59,50 @@
       min-height: 100dvh;
     }
 
+    /* Splash Loading Screen */
+    #appLoader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(145deg, #191654 0%, #242173 55%, #312c96 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      color: #fff;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #appLoader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-logo {
+      width: 84px;
+      height: 84px;
+      border-radius: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      animation: floatLogo 1.8s ease-in-out infinite;
+    }
+    .loader-title { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+    .loader-title span { color: #ff9c94; }
+    .loader-bar {
+      width: 180px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+    .loader-bar::after {
+      content: "";
+      display: block;
+      width: 45%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f67252, #df3758);
+      animation: slideBar 1.1s ease-in-out infinite;
+    }
+    .loader-sub { font-size: 12.5px; color: #d7daf5; }
+    @keyframes floatLogo { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes slideBar { 0% { transform: translateX(-110%); } 100% { transform: translateX(240%); } }
+
     /* Top Bar */
     .topbar {
       position: sticky;
@@ -67,7 +115,7 @@
       border-bottom: 2px solid var(--coral-500);
     }
     .topbar-inner {
-      max-width: 1360px;
+      max-width: 1440px;
       margin: 0 auto;
       padding: 13px 20px;
       display: flex;
@@ -76,12 +124,7 @@
       gap: 14px;
       flex-wrap: wrap;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .brand-logo {
       width: 44px;
       height: 44px;
@@ -100,26 +143,10 @@
       align-items: center;
       gap: 4px;
     }
-    .brand-check {
-      color: #ff9c94;
-      font-size: 15px;
-      transform: translateY(-5px);
-    }
-    .brand-sub {
-      margin: 3px 0 0;
-      font-size: 12px;
-      color: #d7daf5;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .brand-check { color: #ff9c94; font-size: 15px; transform: translateY(-5px); }
+    .brand-sub { margin: 3px 0 0; font-size: 12px; color: #d7daf5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill {
       display: inline-flex;
       align-items: center;
@@ -133,12 +160,7 @@
       background: rgba(255, 255, 255, 0.1);
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
-    .pulse {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #cbd5e1;
-    }
+    .pulse { width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; }
     .pulse.ok { background: #34d399; box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.22); }
     .pulse.warn { background: #fbbf24; box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.22); }
 
@@ -160,43 +182,21 @@
       touch-action: manipulation;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-coral {
-      background: linear-gradient(135deg, var(--coral-500), var(--coral-600));
-      color: #fff;
-      box-shadow: 0 6px 16px rgba(217, 56, 84, 0.3);
-    }
+    .btn-coral { background: linear-gradient(135deg, var(--coral-500), var(--coral-600)); color: #fff; box-shadow: 0 6px 16px rgba(217, 56, 84, 0.3); }
     .btn-coral:hover { filter: brightness(1.05); }
-    .btn-indigo {
-      background: var(--indigo-900);
-      color: #fff;
-    }
+    .btn-indigo { background: var(--indigo-900); color: #fff; }
     .btn-indigo:hover { background: var(--indigo-800); }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.22);
-    }
+    .btn-ghost { background: rgba(255, 255, 255, 0.1); color: #fff; border-color: rgba(255, 255, 255, 0.22); }
     .btn-ghost:hover { background: rgba(255, 255, 255, 0.18); }
-    .btn-outline {
-      background: var(--surface);
-      color: var(--indigo-900);
-      border-color: var(--line);
-    }
+    .btn-outline { background: var(--surface); color: var(--indigo-900); border-color: var(--line); }
     .btn-outline:hover { border-color: var(--indigo-600); background: var(--surface-2); }
-    .btn-danger {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border-color: rgba(220, 38, 38, 0.18);
-    }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: rgba(220, 38, 38, 0.18); }
     .btn-danger:hover { background: #fee2e2; }
     .btn-sm { height: 32px; padding: 0 11px; font-size: 12px; border-radius: 8px; }
+    #btnInstallPwa { display: none; }
 
     /* Shell */
-    .shell {
-      max-width: 1360px;
-      margin: 0 auto;
-      padding: 22px 20px 72px;
-    }
+    .shell { max-width: 1440px; margin: 0 auto; padding: 22px 20px 72px; }
 
     /* KPI Strip */
     .kpi-grid {
@@ -221,21 +221,9 @@
       width: 4px;
       background: linear-gradient(180deg, var(--coral-500), var(--indigo-600));
     }
-    .kpi-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ink-muted);
-    }
-    .kpi-val {
-      margin-top: 6px;
-      font-size: clamp(22px, 3vw, 30px);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: var(--indigo-900);
-      font-variant-numeric: tabular-nums;
-    }
+    .kpi-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
+    .kpi-val { margin-top: 6px; font-size: clamp(22px, 3vw, 30px); font-weight: 800; letter-spacing: -0.03em; color: var(--indigo-900); font-variant-numeric: tabular-nums; }
+    .kpi-sub { margin-top: 2px; font-size: 11.5px; color: var(--teal-700); font-weight: 600; }
 
     /* Navigation Tabs */
     .nav-wrap {
@@ -294,22 +282,38 @@
       border-bottom: 1px solid var(--line);
       background: linear-gradient(180deg, #ffffff 0%, var(--surface-2) 100%);
     }
-    .card-head h2 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: var(--indigo-900);
-    }
+    .card-head h2 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; color: var(--indigo-900); }
     .card-body { padding: 20px 22px; }
 
-    /* Filters & Controls */
-    .controls {
-      display: flex;
+    /* Rekap Per Hari & Per Pekan */
+    .recap-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
+      margin-bottom: 16px;
     }
+    .recap-item {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .recap-item.total {
+      background: linear-gradient(135deg, var(--indigo-900), var(--indigo-600));
+      color: #fff;
+      border-color: transparent;
+    }
+    .recap-day { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
+    .recap-item.total .recap-day { color: #ffcdc9; }
+    .recap-num { margin-top: 4px; font-size: 20px; font-weight: 800; color: var(--indigo-900); font-variant-numeric: tabular-nums; }
+    .recap-item.total .recap-num { color: #fff; }
+    .recap-meta { font-size: 11px; color: var(--teal-700); }
+    .recap-item.total .recap-meta { color: #e2e6ff; }
+
+    /* Filters & Controls */
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .inline-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--indigo-900); }
     .select, .input {
       height: 38px;
       padding: 0 12px;
@@ -321,39 +325,35 @@
       outline: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .select:focus, .input:focus {
-      border-color: var(--indigo-600);
-      box-shadow: 0 0 0 3px var(--indigo-tint);
-    }
+    .input-sm { width: 82px; text-align: center; padding: 0 8px; }
+    .select:focus, .input:focus { border-color: var(--indigo-600); box-shadow: 0 0 0 3px var(--indigo-tint); }
 
-    /* Form Grid */
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 14px;
-      align-items: end;
-    }
-    .field label {
-      display: block;
+    /* Form Grid & Multi-day chips */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; align-items: end; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--indigo-900); margin-bottom: 6px; }
+    .field .input, .field .select { width: 100%; }
+    .day-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .day-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--indigo-900);
       font-size: 12px;
       font-weight: 600;
-      color: var(--indigo-900);
-      margin-bottom: 6px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
     }
-    .field .input, .field .select { width: 100%; }
+    .day-chip input { margin: 0; accent-color: var(--coral-600); cursor: pointer; }
+    .day-chip.active { background: var(--coral-tint); border-color: var(--coral-500); color: var(--coral-600); }
 
     /* Table */
-    .table-scroll {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      min-width: 720px;
-    }
+    .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 820px; }
     th {
       background: var(--indigo-900);
       color: #fff;
@@ -366,12 +366,7 @@
       border-bottom: 3px solid var(--coral-500);
       white-space: nowrap;
     }
-    td {
-      padding: 12px 14px;
-      font-size: 13.5px;
-      border-bottom: 1px solid var(--line);
-      vertical-align: top;
-    }
+    td { padding: 12px 14px; font-size: 13.5px; border-bottom: 1px solid var(--line); vertical-align: top; }
     tbody tr:hover td { background: var(--surface-2); }
 
     /* Matrix slots */
@@ -388,26 +383,13 @@
     .slot-sub { font-size: 11.5px; color: var(--teal-700); margin-top: 1px; font-weight: 500; }
     .slot-empty { color: #9aa2c2; font-size: 12px; }
 
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      background: var(--teal-tint);
-      color: var(--teal-700);
-    }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--teal-tint); color: var(--teal-700); }
+    .chip-mini { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--coral-tint); color: var(--coral-600); margin: 0 3px 3px 0; }
     .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
     /* Mobile Schedule Cards */
     .mobile-schedule { display: none; }
-    .day-block {
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      margin-bottom: 12px;
-      overflow: hidden;
-      background: var(--surface);
-    }
+    .day-block { border: 1px solid var(--line); border-radius: var(--radius-md); margin-bottom: 12px; overflow: hidden; background: var(--surface); }
     .day-head {
       background: linear-gradient(135deg, var(--indigo-900), var(--indigo-600));
       color: #fff;
@@ -415,15 +397,11 @@
       font-size: 13px;
       font-weight: 700;
       border-bottom: 2px solid var(--coral-500);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    .period-row {
-      display: grid;
-      grid-template-columns: 64px 1fr;
-      gap: 10px;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--line);
-      align-items: start;
-    }
+    .period-row { display: grid; grid-template-columns: 68px 1fr; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); align-items: start; }
     .period-row:last-child { border-bottom: 0; }
     .period-tag { font-size: 12px; font-weight: 700; color: var(--indigo-800); padding-top: 4px; }
 
@@ -450,11 +428,13 @@
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+    @media (max-width: 1080px) { .recap-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     @media (max-width: 900px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .card-head, .card-body { padding: 15px 16px; }
     }
     @media (max-width: 640px) {
+      .recap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .topbar-inner { padding: 12px 14px; }
       .shell { padding: 14px 12px 64px; }
       .brand-sub { display: none; }
@@ -466,7 +446,7 @@
       .controls .select, .controls .btn { flex: 1 1 140px; }
     }
     @media print {
-      .topbar, .nav-wrap, .no-print, .toast { display: none !important; }
+      #appLoader, .topbar, .nav-wrap, .no-print, .toast { display: none !important; }
       body { background: #fff; }
       .shell { padding: 0; max-width: 100%; }
       .card { box-shadow: none; border: 0; }
@@ -477,6 +457,41 @@
   </style>
 </head>
 <body>
+  <!-- Splash Loading Screen -->
+  <div id="appLoader">
+    <svg class="loader-logo" viewBox="0 0 128 128" aria-hidden="true">
+      <defs>
+        <linearGradient id="ldBg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#4e47c9" />
+          <stop offset="100%" stop-color="#221e6d" />
+        </linearGradient>
+        <linearGradient id="ldHdr" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#f67252" />
+          <stop offset="100%" stop-color="#df3758" />
+        </linearGradient>
+      </defs>
+      <rect width="128" height="128" rx="28" fill="url(#ldBg)" />
+      <rect x="24" y="30" width="80" height="74" rx="14" fill="#ffffff" />
+      <path d="M24 44a14 14 0 0 1 14-14h52a14 14 0 0 1 14 14v14H24z" fill="url(#ldHdr)" />
+      <g fill="#2b586e">
+        <rect x="38" y="18" width="8" height="22" rx="4" />
+        <rect x="60" y="18" width="8" height="22" rx="4" />
+        <rect x="82" y="18" width="8" height="22" rx="4" />
+        <rect x="56" y="65" width="11" height="11" rx="2.5" />
+        <rect x="72" y="65" width="11" height="11" rx="2.5" />
+        <rect x="88" y="65" width="11" height="11" rx="2.5" />
+        <rect x="40" y="81" width="11" height="11" rx="2.5" />
+        <rect x="56" y="81" width="11" height="11" rx="2.5" />
+        <rect x="88" y="81" width="11" height="11" rx="2.5" />
+      </g>
+      <circle cx="77.5" cy="86.5" r="8.5" fill="none" stroke="#2b586e" stroke-width="2.4" />
+      <path d="M74 86.7l2.5 2.5 4.5-5" fill="none" stroke="#2b586e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <div class="loader-title">jadwaluna<span>✓</span></div>
+    <div class="loader-bar"></div>
+    <div class="loader-sub">Menyiapkan jadwal mengajar...</div>
+  </div>
+
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -510,7 +525,7 @@
         </svg>
         <div>
           <h1 class="brand-title">jadwaluna<span class="brand-check">✓</span></h1>
-          <p class="brand-sub">Penjadwalan Mengajar Guru Anti-Bentrok</p>
+          <p class="brand-sub">Penjadwalan Mengajar Guru · Senin–Sabtu</p>
         </div>
       </div>
       <div class="actions no-print">
@@ -518,6 +533,7 @@
           <span class="pulse" id="syncDot"></span>
           <span id="syncLabel">Memuat...</span>
         </div>
+        <button class="btn btn-ghost btn-sm" id="btnInstallPwa">Install App</button>
         <button class="btn btn-ghost btn-sm" onclick="pullData()">Muat Ulang</button>
         <button class="btn btn-coral btn-sm" onclick="pushAll()">Sinkronkan</button>
       </div>
@@ -529,18 +545,22 @@
       <div class="kpi">
         <div class="kpi-label">Guru Aktif</div>
         <div class="kpi-val" id="kpiGuru">0</div>
+        <div class="kpi-sub" id="kpiGuruSub">0 JP/pekan</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Rombel / Kelas</div>
         <div class="kpi-val" id="kpiKelas">0</div>
+        <div class="kpi-sub">Senin – Sabtu</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Total Kebutuhan</div>
+        <div class="kpi-label">Kebutuhan / Pekan</div>
         <div class="kpi-val" id="kpiJP">0</div>
+        <div class="kpi-sub" id="kpiRataHari">0 JP/hari</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Jam Terjadwal</div>
         <div class="kpi-val" id="kpiJadwal">0</div>
+        <div class="kpi-sub" id="kpiSlotHari">8 JP/hari</div>
       </div>
     </section>
 
@@ -555,8 +575,12 @@
     <section id="panel-jadwal" class="panel active">
       <div class="card">
         <div class="card-head no-print">
-          <h2>Matriks Jadwal Mengajar</h2>
+          <h2>Matriks Jadwal Mengajar &amp; Rekap Harian/Pekanan</h2>
           <div class="controls">
+            <label class="inline-label">
+              JP/Hari
+              <input class="input input-sm" type="number" id="periodsPerDay" min="1" value="8" onchange="updatePeriodsPerDay()" title="Jumlah jam pelajaran per hari (tanpa batas atas)" />
+            </label>
             <select class="select" id="filterKelas" onchange="renderJadwal()">
               <option value="">Semua Kelas</option>
             </select>
@@ -568,8 +592,31 @@
           </div>
         </div>
         <div class="card-body">
+          <div class="recap-grid" id="recapGrid"></div>
           <div class="table-scroll desktop-schedule" id="jadwalDesktop"></div>
           <div class="mobile-schedule" id="jadwalMobile"></div>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <div class="card-head"><h2>Rekap Beban Mengajar per Guru (Per Hari &amp; Per Pekan)</h2></div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Guru</th>
+                <th>Mapel</th>
+                <th>Sen</th>
+                <th>Sel</th>
+                <th>Rab</th>
+                <th>Kam</th>
+                <th>Jum</th>
+                <th>Sab</th>
+                <th>Total / Pekan</th>
+              </tr>
+            </thead>
+            <tbody id="rekapGuruBody"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -597,20 +644,12 @@
                 <input class="input" id="gMapel" placeholder="Matematika" required />
               </div>
               <div class="field">
-                <label>Batas Jam / Hari</label>
-                <input class="input" type="number" id="gMax" min="1" max="8" value="6" required />
+                <label>Batas Jam / Hari (bebas)</label>
+                <input class="input" type="number" id="gMax" min="1" value="6" required />
               </div>
-              <div class="field">
-                <label>Hari Dihindari</label>
-                <select class="select" id="gAvoid">
-                  <option value="">Tidak ada</option>
-                  <option value="Senin">Senin</option>
-                  <option value="Selasa">Selasa</option>
-                  <option value="Rabu">Rabu</option>
-                  <option value="Kamis">Kamis</option>
-                  <option value="Jumat">Jumat</option>
-                  <option value="Sabtu">Sabtu</option>
-                </select>
+              <div class="field" style="grid-column: span 2;">
+                <label>Hari Dihindari (boleh pilih lebih dari satu)</label>
+                <div class="day-chips" id="avoidChips"></div>
               </div>
               <div>
                 <button class="btn btn-coral" type="submit" style="width:100%;">Simpan Guru</button>
@@ -630,7 +669,8 @@
                 <th>Nama Guru</th>
                 <th>Mapel</th>
                 <th>Maks/Hari</th>
-                <th>Hindari</th>
+                <th>Hari Dihindari</th>
+                <th>Terjadwal/Pekan</th>
                 <th>Aksi</th>
               </tr>
             </thead>
@@ -679,7 +719,7 @@
                 <th>ID</th>
                 <th>Nama Kelas</th>
                 <th>Tingkat</th>
-                <th>Total JP</th>
+                <th>Total JP/Pekan</th>
                 <th>Aksi</th>
               </tr>
             </thead>
@@ -692,7 +732,7 @@
     <!-- KEBUTUHAN -->
     <section id="panel-kebutuhan" class="panel">
       <div class="card">
-        <div class="card-head"><h2>Atur Kebutuhan Jam per Kelas</h2></div>
+        <div class="card-head"><h2>Atur Kebutuhan Jam per Kelas (Per Pekan)</h2></div>
         <div class="card-body">
           <form id="kebutuhanForm" onsubmit="saveKebutuhan(event)">
             <div class="form-grid">
@@ -706,8 +746,8 @@
                 <datalist id="mapelOpts"></datalist>
               </div>
               <div class="field">
-                <label>Jam / Minggu</label>
-                <input class="input" type="number" id="bJam" min="1" max="20" value="2" required />
+                <label>Jam / Pekan (bebas)</label>
+                <input class="input" type="number" id="bJam" min="1" value="2" required />
               </div>
               <div>
                 <button class="btn btn-coral" type="submit" style="width:100%;">Simpan Kebutuhan</button>
@@ -725,7 +765,7 @@
               <tr>
                 <th>Kelas</th>
                 <th>Mapel</th>
-                <th>JP/Minggu</th>
+                <th>JP/Pekan</th>
                 <th>Guru Pengampu</th>
                 <th>Aksi</th>
               </tr>
@@ -740,22 +780,95 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    // =========================================================
+    // 1. INLINE PWA MANIFEST & SERVICE WORKER (1 FILE SAJA)
+    // =========================================================
+    (function injectManifest() {
+      const iconUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234640BA'/%3E%3Cstop offset='100%25' stop-color='%23232070'/%3E%3C/linearGradient%3E%3ClinearGradient id='hdr' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23F36B4F'/%3E%3Cstop offset='100%25' stop-color='%23E13B57'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23bg)'/%3E%3Crect x='96' y='120' width='320' height='296' rx='56' fill='%23FFFFFF'/%3E%3Cpath d='M96 176a56 56 0 0 1 56-56h208a56 56 0 0 1 56 56v56H96z' fill='url(%23hdr)'/%3E%3Cg fill='%232E5D74'%3E%3Crect x='152' y='72' width='32' height='88' rx='16'/%3E%3Crect x='240' y='72' width='32' height='88' rx='16'/%3E%3Crect x='328' y='72' width='32' height='88' rx='16'/%3E%3Crect x='224' y='260' width='44' height='44' rx='10'/%3E%3Crect x='288' y='260' width='44' height='44' rx='10'/%3E%3Crect x='352' y='260' width='44' height='44' rx='10'/%3E%3Crect x='160' y='324' width='44' height='44' rx='10'/%3E%3Crect x='224' y='324' width='44' height='44' rx='10'/%3E%3Crect x='352' y='324' width='44' height='44' rx='10'/%3E%3C/g%3E%3Ccircle cx='310' cy='346' r='34' fill='none' stroke='%232E5D74' stroke-width='9.5'/%3E%3Cpath d='M296 347l10 10 18-20' fill='none' stroke='%232E5D74' stroke-width='9.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+      const manifest = {
+        name: "jadwaluna — Penjadwalan Mengajar Guru",
+        short_name: "jadwaluna",
+        description: "Aplikasi pembagian jadwal mengajar guru anti-bentrok",
+        start_url: location.href,
+        display: "standalone",
+        orientation: "any",
+        background_color: "#191654",
+        theme_color: "#2E2A8E",
+        icons: [
+          { src: iconUri, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconUri, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
+    if ("serviceWorker" in navigator) {
+      const swCode = `
+        const CACHE = 'jadwaluna-inline-v2';
+        self.addEventListener('install', () => self.skipWaiting());
+        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+        self.addEventListener('fetch', (e) => {
+          if (e.request.method !== 'GET') return;
+          e.respondWith(
+            fetch(e.request).then((res) => {
+              if (e.request.url.startsWith(self.location.origin)) {
+                const clone = res.clone();
+                caches.open(CACHE).then((c) => c.put(e.request, clone));
+              }
+              return res;
+            }).catch(() => caches.match(e.request))
+          );
+        });
+      `;
+      window.addEventListener("load", () => {
+        try {
+          const swBlob = new Blob([swCode], { type: "text/javascript" });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        } catch (_) {}
+      });
+    }
+
+    let deferredPrompt = null;
+    const btnInstall = document.getElementById("btnInstallPwa");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (btnInstall) btnInstall.style.display = "inline-flex";
+    });
+    if (btnInstall) {
+      btnInstall.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === "accepted") notify("jadwaluna berhasil di-install.");
+        deferredPrompt = null;
+        btnInstall.style.display = "none";
+      });
+    }
+
+    // =========================================================
+    // 2. APLIKASI UTAMA & SUPABASE
+    // =========================================================
     const SUPABASE_URL = "https://ijipnnhgbzwatdzbdlek.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXBubmhnYnp3YXRkemJkbGVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgzMjc3NDIsImV4cCI6MjEwMzkwMzc0Mn0.TviHZ5O25ZSif9DawhcywKD9c3d4bv3yGnLPGk6iMAU";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-    const PERIODS = 8;
-    const CACHE_KEY = "jadwaluna_cache_v1";
+    const CACHE_KEY = "jadwaluna_cache_v2";
 
     const SEED = {
+      periodsPerDay: 8,
       guru: [
-        { id_guru: "G01", nama_guru: "Ust. Ahmad Fauzi", mapel: "Bahasa Arab", max_jam_hari: 6, hari_hindari: "" },
-        { id_guru: "G02", nama_guru: "Bu Siti Aminah", mapel: "Matematika", max_jam_hari: 6, hari_hindari: "Jumat" },
-        { id_guru: "G03", nama_guru: "Pak Budi Santoso", mapel: "IPA", max_jam_hari: 5, hari_hindari: "" },
-        { id_guru: "G04", nama_guru: "Bu Dewi Lestari", mapel: "Bahasa Indonesia", max_jam_hari: 6, hari_hindari: "" },
-        { id_guru: "G05", nama_guru: "Pak Rizky Pratama", mapel: "Bahasa Inggris", max_jam_hari: 6, hari_hindari: "" },
-        { id_guru: "G06", nama_guru: "Ust. Hasan Basri", mapel: "PAI", max_jam_hari: 5, hari_hindari: "" }
+        { id_guru: "G01", nama_guru: "Ust. Ahmad Fauzi", mapel: "Bahasa Arab", max_jam_hari: 6, hari_hindari: [] },
+        { id_guru: "G02", nama_guru: "Bu Siti Aminah", mapel: "Matematika", max_jam_hari: 6, hari_hindari: ["Jumat"] },
+        { id_guru: "G03", nama_guru: "Pak Budi Santoso", mapel: "IPA", max_jam_hari: 6, hari_hindari: [] },
+        { id_guru: "G04", nama_guru: "Bu Dewi Lestari", mapel: "Bahasa Indonesia", max_jam_hari: 6, hari_hindari: [] },
+        { id_guru: "G05", nama_guru: "Pak Rizky Pratama", mapel: "Bahasa Inggris", max_jam_hari: 6, hari_hindari: [] },
+        { id_guru: "G06", nama_guru: "Ust. Hasan Basri", mapel: "PAI", max_jam_hari: 6, hari_hindari: ["Sabtu"] }
       ],
       kelas: [
         { id_kelas: "K7A", nama_kelas: "7A", tingkat: "7" },
@@ -777,19 +890,35 @@
       jadwal: []
     };
 
+    function parseAvoidDays(val) {
+      if (Array.isArray(val)) return val.map(d => String(d).trim()).filter(Boolean);
+      if (!val) return [];
+      return String(val).split(/[,;|]+/).map(d => d.trim()).filter(Boolean);
+    }
+
+    function normalizeState(raw) {
+      const base = JSON.parse(JSON.stringify(SEED));
+      const merged = Object.assign(base, raw || {});
+      merged.periodsPerDay = Math.max(1, Number(merged.periodsPerDay) || 8);
+      merged.guru = (merged.guru || []).map(g => ({
+        ...g,
+        max_jam_hari: Math.max(1, Number(g.max_jam_hari) || 6),
+        hari_hindari: parseAvoidDays(g.hari_hindari)
+      }));
+      return merged;
+    }
+
     let state = loadCache();
 
     function loadCache() {
       try {
         const raw = localStorage.getItem(CACHE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) return normalizeState(JSON.parse(raw));
       } catch (_) {}
-      return JSON.parse(JSON.stringify(SEED));
+      return normalizeState(SEED);
     }
 
-    function saveCache() {
-      localStorage.setItem(CACHE_KEY, JSON.stringify(state));
-    }
+    function saveCache() { localStorage.setItem(CACHE_KEY, JSON.stringify(state)); }
 
     function setSync(ok, label) {
       document.getElementById("syncDot").className = "pulse " + (ok ? "ok" : "warn");
@@ -810,6 +939,24 @@
       }[c]));
     }
 
+    // Render multi-day avoid chips
+    function renderAvoidChips(selected = []) {
+      const set = new Set(parseAvoidDays(selected).map(d => d.toLowerCase()));
+      avoidChips.innerHTML = DAYS.map(d => {
+        const checked = set.has(d.toLowerCase()) ? "checked" : "";
+        return `
+          <label class="day-chip ${checked ? "active" : ""}">
+            <input type="checkbox" name="avoidDay" value="${d}" ${checked} onchange="this.parentElement.classList.toggle('active', this.checked)" />
+            ${d}
+          </label>
+        `;
+      }).join("");
+    }
+
+    function getSelectedAvoidDays() {
+      return [...document.querySelectorAll('input[name="avoidDay"]:checked')].map(el => el.value);
+    }
+
     document.querySelectorAll(".nav-tab").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
@@ -818,6 +965,15 @@
         document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
       });
     });
+
+    function updatePeriodsPerDay() {
+      const val = Math.max(1, Number(periodsPerDay.value) || 8);
+      state.periodsPerDay = val;
+      periodsPerDay.value = val;
+      saveCache();
+      renderJadwal();
+      kpiSlotHari.textContent = `${val} JP/hari`;
+    }
 
     async function pullData(silent = false) {
       try {
@@ -829,7 +985,13 @@
         ]);
         if (g.error || k.error || b.error || j.error) throw new Error("Query gagal");
         if (g.data.length || k.data.length || b.data.length || j.data.length) {
-          state = { guru: g.data, kelas: k.data, kebutuhan: b.data, jadwal: j.data };
+          state = normalizeState({
+            periodsPerDay: state.periodsPerDay,
+            guru: g.data,
+            kelas: k.data,
+            kebutuhan: b.data,
+            jadwal: j.data
+          });
           saveCache();
         }
         setSync(true, "Tersinkron");
@@ -841,10 +1003,18 @@
       render();
     }
 
+    function guruPayloadForSupabase() {
+      return state.guru.map(g => ({
+        ...g,
+        hari_hindari: parseAvoidDays(g.hari_hindari).join(", ")
+      }));
+    }
+
     async function pushAll() {
       try {
-        if (state.guru.length) {
-          const { error } = await sb.from("guru").upsert(state.guru, { onConflict: "id_guru" });
+        const gRows = guruPayloadForSupabase();
+        if (gRows.length) {
+          const { error } = await sb.from("guru").upsert(gRows, { onConflict: "id_guru" });
           if (error) throw error;
         }
         if (state.kelas.length) {
@@ -879,14 +1049,15 @@
         id_guru: gId.value.trim(),
         nama_guru: gNama.value.trim(),
         mapel: gMapel.value.trim(),
-        max_jam_hari: Number(gMax.value) || 6,
-        hari_hindari: gAvoid.value
+        max_jam_hari: Math.max(1, Number(gMax.value) || 6),
+        hari_hindari: getSelectedAvoidDays()
       };
       const i = state.guru.findIndex(x => x.id_guru === row.id_guru);
       if (i >= 0) state.guru[i] = row; else state.guru.push(row);
       saveCache(); render(); resetGuruForm();
       try {
-        const { error } = await sb.from("guru").upsert(row, { onConflict: "id_guru" });
+        const sbRow = { ...row, hari_hindari: row.hari_hindari.join(", ") };
+        const { error } = await sb.from("guru").upsert(sbRow, { onConflict: "id_guru" });
         if (error) throw error;
         setSync(true, "Tersinkron"); notify("Data guru tersimpan.");
       } catch (_) { notify("Tersimpan di perangkat ini."); }
@@ -896,10 +1067,16 @@
       if (!g) return;
       guruFormTitle.textContent = "Edit Guru · " + g.id_guru;
       gId.value = g.id_guru; gNama.value = g.nama_guru; gMapel.value = g.mapel;
-      gMax.value = g.max_jam_hari; gAvoid.value = g.hari_hindari || "";
+      gMax.value = g.max_jam_hari;
+      renderAvoidChips(g.hari_hindari);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    function resetGuruForm() { guruForm.reset(); gMax.value = 6; guruFormTitle.textContent = "Tambah Guru"; }
+    function resetGuruForm() {
+      guruForm.reset();
+      gMax.value = 6;
+      guruFormTitle.textContent = "Tambah Guru";
+      renderAvoidChips([]);
+    }
     async function deleteGuru(id) {
       if (!confirm("Hapus guru " + id + "?")) return;
       state.guru = state.guru.filter(x => x.id_guru !== id);
@@ -938,7 +1115,7 @@
     // CRUD Kebutuhan
     async function saveKebutuhan(e) {
       e.preventDefault();
-      const row = { id_kelas: bKelas.value, mapel: bMapel.value.trim(), jam_per_minggu: Number(bJam.value) || 2 };
+      const row = { id_kelas: bKelas.value, mapel: bMapel.value.trim(), jam_per_minggu: Math.max(1, Number(bJam.value) || 2) };
       const i = state.kebutuhan.findIndex(x => x.id_kelas === row.id_kelas && x.mapel.toLowerCase() === row.mapel.toLowerCase());
       if (i >= 0) state.kebutuhan[i] = row; else state.kebutuhan.push(row);
       saveCache(); render(); kebutuhanForm.reset(); bJam.value = 2;
@@ -955,7 +1132,7 @@
       try { await sb.from("kebutuhan_jam").delete().eq("id_kelas", idKelas).eq("mapel", mapel); notify("Kebutuhan dihapus."); } catch (_) {}
     }
 
-    // Solver
+    // Solver (tanpa batas JP/hari, multi hari hindari, Senin-Sabtu)
     function shuffle(arr) {
       const a = arr.slice();
       for (let i = a.length - 1; i > 0; i--) {
@@ -970,41 +1147,58 @@
         notify("Lengkapi guru, kelas, dan kebutuhan jam terlebih dahulu.");
         return;
       }
+
       const slots = [];
       state.kebutuhan.forEach(req => {
         const cands = state.guru.filter(g => g.mapel.toLowerCase() === req.mapel.toLowerCase());
-        const jp = Number(req.jam_per_minggu) || 0;
+        const jp = Math.max(0, Number(req.jam_per_minggu) || 0);
         for (let i = 0; i < jp; i++) slots.push({ id_kelas: req.id_kelas, mapel: req.mapel, cands });
       });
       slots.sort((a, b) => a.cands.length - b.cands.length);
 
+      let periods = Math.max(1, Number(state.periodsPerDay) || 8);
+      const maxNeededPeriod = state.jadwal.reduce((m, r) => Math.max(m, Number(r.jam_ke) || 0), 0);
+      const requiredPerClass = Math.ceil(slots.length / Math.max(1, state.kelas.length) / DAYS.length);
+      if (periods * DAYS.length < Math.ceil(slots.length / Math.max(1, state.kelas.length))) {
+        periods = Math.max(periods, requiredPerClass, maxNeededPeriod);
+        state.periodsPerDay = periods;
+        periodsPerDay.value = periods;
+      }
+
       const grid = {};
-      state.kelas.forEach(k => { grid[k.id_kelas] = Array.from({ length: DAYS.length }, () => Array(PERIODS).fill(null)); });
+      state.kelas.forEach(k => { grid[k.id_kelas] = Array.from({ length: DAYS.length }, () => Array(periods).fill(null)); });
       const busy = {}, daily = {};
       state.guru.forEach(g => {
-        busy[g.id_guru] = Array.from({ length: DAYS.length }, () => Array(PERIODS).fill(false));
+        busy[g.id_guru] = Array.from({ length: DAYS.length }, () => Array(periods).fill(false));
         daily[g.id_guru] = Array(DAYS.length).fill(0);
       });
 
       let iter = 0;
+      const maxIter = Math.max(80000, slots.length * 400);
+
       function solve(idx) {
         if (idx === slots.length) return true;
-        if (iter++ > 60000) return false;
+        if (iter++ > maxIter) return false;
         const s = slots[idx];
         if (!s.cands.length || !grid[s.id_kelas]) return false;
+
         for (const d of shuffle(DAYS.map((_, i) => i))) {
-          const day = DAYS[d];
-          for (let p = 0; p < PERIODS; p++) {
+          const day = DAYS[d].toLowerCase();
+          for (let p = 0; p < periods; p++) {
             if (grid[s.id_kelas][d][p]) continue;
             for (const g of shuffle(s.cands)) {
-              if (g.hari_hindari && g.hari_hindari.toLowerCase() === day.toLowerCase()) continue;
+              const avoidSet = new Set(parseAvoidDays(g.hari_hindari).map(x => x.toLowerCase()));
+              if (avoidSet.has(day)) continue;
               if (busy[g.id_guru][d][p]) continue;
-              if (daily[g.id_guru][d] >= (Number(g.max_jam_hari) || 6)) continue;
+              if (daily[g.id_guru][d] >= (Math.max(1, Number(g.max_jam_hari) || 6))) continue;
+
               grid[s.id_kelas][d][p] = { mapel: s.mapel, g };
-              busy[g.id_guru][d][p] = true; daily[g.id_guru][d]++;
+              busy[g.id_guru][d][p] = true;
+              daily[g.id_guru][d]++;
               if (solve(idx + 1)) return true;
               grid[s.id_kelas][d][p] = null;
-              busy[g.id_guru][d][p] = false; daily[g.id_guru][d]--;
+              busy[g.id_guru][d][p] = false;
+              daily[g.id_guru][d]--;
             }
           }
         }
@@ -1016,7 +1210,7 @@
       const out = [];
       Object.keys(grid).forEach(kId => {
         for (let d = 0; d < DAYS.length; d++) {
-          for (let p = 0; p < PERIODS; p++) {
+          for (let p = 0; p < periods; p++) {
             const cell = grid[kId][d][p];
             if (cell) out.push({
               hari: DAYS[d], jam_ke: p + 1, id_kelas: kId,
@@ -1041,24 +1235,38 @@
     }
 
     function render() {
-      kpiGuru.textContent = state.guru.length;
-      kpiKelas.textContent = state.kelas.length;
-      kpiJP.textContent = state.kebutuhan.reduce((a, b) => a + (Number(b.jam_per_minggu) || 0), 0);
-      kpiJadwal.textContent = state.jadwal.length;
+      const periods = Math.max(1, Number(state.periodsPerDay) || 8);
+      periodsPerDay.value = periods;
 
-      guruBody.innerHTML = state.guru.map(g => `
-        <tr>
-          <td><span class="badge">${esc(g.id_guru)}</span></td>
-          <td><strong>${esc(g.nama_guru)}</strong></td>
-          <td>${esc(g.mapel)}</td>
-          <td>${esc(g.max_jam_hari)} JP</td>
-          <td>${esc(g.hari_hindari || "—")}</td>
-          <td class="row-actions">
-            <button class="btn btn-outline btn-sm" onclick="editGuru('${esc(g.id_guru)}')">Edit</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteGuru('${esc(g.id_guru)}')">Hapus</button>
-          </td>
-        </tr>
-      `).join("") || `<tr><td colspan="6" style="text-align:center;color:#9aa2c2;">Belum ada data guru.</td></tr>`;
+      const totalNeed = state.kebutuhan.reduce((a, b) => a + (Number(b.jam_per_minggu) || 0), 0);
+      kpiGuru.textContent = state.guru.length;
+      kpiGuruSub.textContent = `${state.jadwal.length} JP terjadwal`;
+      kpiKelas.textContent = state.kelas.length;
+      kpiJP.textContent = totalNeed;
+      kpiRataHari.textContent = `${(totalNeed / DAYS.length).toFixed(1)} JP/hari`;
+      kpiJadwal.textContent = state.jadwal.length;
+      kpiSlotHari.textContent = `${periods} JP/hari`;
+
+      const countByGuru = {};
+      state.jadwal.forEach(r => { countByGuru[r.id_guru] = (countByGuru[r.id_guru] || 0) + 1; });
+
+      guruBody.innerHTML = state.guru.map(g => {
+        const avoids = parseAvoidDays(g.hari_hindari);
+        return `
+          <tr>
+            <td><span class="badge">${esc(g.id_guru)}</span></td>
+            <td><strong>${esc(g.nama_guru)}</strong></td>
+            <td>${esc(g.mapel)}</td>
+            <td>${esc(g.max_jam_hari)} JP</td>
+            <td>${avoids.length ? avoids.map(d => `<span class="chip-mini">${esc(d)}</span>`).join("") : "—"}</td>
+            <td><strong>${countByGuru[g.id_guru] || 0}</strong> JP</td>
+            <td class="row-actions">
+              <button class="btn btn-outline btn-sm" onclick="editGuru('${esc(g.id_guru)}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteGuru('${esc(g.id_guru)}')">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="7" style="text-align:center;color:#9aa2c2;">Belum ada data guru.</td></tr>`;
 
       kelasBody.innerHTML = state.kelas.map(k => {
         const total = state.kebutuhan.filter(b => b.id_kelas === k.id_kelas).reduce((a, b) => a + (Number(b.jam_per_minggu) || 0), 0);
@@ -1099,16 +1307,41 @@
       filterKelas.value = curK; filterGuru.value = curG;
 
       renderJadwal();
+      renderRekapGuru();
     }
 
     function renderJadwal() {
       const fk = filterKelas.value, fg = filterGuru.value;
       const rows = state.jadwal.filter(r => (!fk || r.id_kelas === fk) && (!fg || r.id_guru === fg));
       const map = {};
-      rows.forEach(r => { (map[`${r.hari}__${r.jam_ke}`] = map[`${r.hari}__${r.jam_ke}`] || []).push(r); });
+      const dayCount = Object.fromEntries(DAYS.map(d => [d, 0]));
+      let maxPeriod = Math.max(1, Number(state.periodsPerDay) || 8);
 
-      let tbl = `<table><thead><tr><th style="width:88px;">Jam</th>${DAYS.map(d => `<th>${d}</th>`).join("")}</tr></thead><tbody>`;
-      for (let p = 1; p <= PERIODS; p++) {
+      rows.forEach(r => {
+        (map[`${r.hari}__${r.jam_ke}`] = map[`${r.hari}__${r.jam_ke}`] || []).push(r);
+        if (dayCount[r.hari] !== undefined) dayCount[r.hari]++;
+        maxPeriod = Math.max(maxPeriod, Number(r.jam_ke) || 0);
+      });
+
+      const weekTotal = Object.values(dayCount).reduce((a, b) => a + b, 0);
+      recapGrid.innerHTML =
+        DAYS.map(d => `
+          <div class="recap-item">
+            <div class="recap-day">${d}</div>
+            <div class="recap-num">${dayCount[d]}</div>
+            <div class="recap-meta">JP / hari</div>
+          </div>
+        `).join("") +
+        `
+          <div class="recap-item total">
+            <div class="recap-day">Total Pekan</div>
+            <div class="recap-num">${weekTotal}</div>
+            <div class="recap-meta">Senin – Sabtu</div>
+          </div>
+        `;
+
+      let tbl = `<table><thead><tr><th style="width:88px;">Jam</th>${DAYS.map(d => `<th>${d} (${dayCount[d]})</th>`).join("")}</tr></thead><tbody>`;
+      for (let p = 1; p <= maxPeriod; p++) {
         tbl += `<tr><td><strong>Jam ${p}</strong></td>`;
         DAYS.forEach(d => {
           const list = map[`${d}__${p}`] || [];
@@ -1120,17 +1353,48 @@
 
       jadwalMobile.innerHTML = DAYS.map(d => {
         const items = [];
-        for (let p = 1; p <= PERIODS; p++) {
+        for (let p = 1; p <= maxPeriod; p++) {
           const list = map[`${d}__${p}`] || [];
           if (!list.length) continue;
           items.push(`<div class="period-row"><div class="period-tag">Jam ${p}</div><div>${list.map(it => `<div class="slot"><div class="slot-title">${esc(it.nama_kelas)} · ${esc(it.mapel)}</div><div class="slot-sub">${esc(it.nama_guru)}</div></div>`).join("")}</div></div>`);
         }
-        return `<div class="day-block"><div class="day-head">${d}</div>${items.join("") || '<div style="padding:12px 14px;color:#9aa2c2;font-size:13px;">Kosong</div>'}</div>`;
+        return `<div class="day-block"><div class="day-head"><span>${d}</span><span>${dayCount[d]} JP</span></div>${items.join("") || '<div style="padding:12px 14px;color:#9aa2c2;font-size:13px;">Kosong</div>'}</div>`;
       }).join("");
     }
 
+    function renderRekapGuru() {
+      const perGuru = {};
+      state.guru.forEach(g => {
+        perGuru[g.id_guru] = { nama: g.nama_guru, mapel: g.mapel, days: Object.fromEntries(DAYS.map(d => [d, 0])), total: 0 };
+      });
+      state.jadwal.forEach(r => {
+        if (!perGuru[r.id_guru]) {
+          perGuru[r.id_guru] = { nama: r.nama_guru, mapel: r.mapel, days: Object.fromEntries(DAYS.map(d => [d, 0])), total: 0 };
+        }
+        if (perGuru[r.id_guru].days[r.hari] !== undefined) perGuru[r.id_guru].days[r.hari]++;
+        perGuru[r.id_guru].total++;
+      });
+
+      const list = Object.values(perGuru);
+      rekapGuruBody.innerHTML = list.map(row => `
+        <tr>
+          <td><strong>${esc(row.nama)}</strong></td>
+          <td>${esc(row.mapel)}</td>
+          ${DAYS.map(d => `<td>${row.days[d]}</td>`).join("")}
+          <td><span class="badge">${row.total} JP</span></td>
+        </tr>
+      `).join("") || `<tr><td colspan="9" style="text-align:center;color:#9aa2c2;">Belum ada rekap jadwal.</td></tr>`;
+    }
+
+    renderAvoidChips([]);
     render();
     pullData(true);
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        const loader = document.getElementById("appLoader");
+        if (loader) loader.classList.add("hide");
+      }, 650);
+    });
   </script>
 </body>
 </html>
