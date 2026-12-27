@@ -45,7 +45,6 @@
   </script>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
     :root {
       --kop-green: #143d33; --kop-green-2: #1f5749; --kop-gold: #b08d38; --kop-gold-light: #d7be78;
@@ -60,7 +59,7 @@
     body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); min-height: 100dvh; overflow-x: hidden; }
     #appLoader { position: fixed; inset: 0; z-index: 9999; background: linear-gradient(145deg, #0f2e26, #143d33); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #fff; transition: opacity .4s ease, visibility .4s ease; }
     #appLoader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-    .loader-title { font-size: 26px; font-weight: 800; } .loader-title span { color: var(--kop-gold-light); }
+    .loader-title { font-size: 26px; font-weight: 800; }
     .loader-bar { width: 180px; height: 5px; border-radius: 999px; background: rgba(255,255,255,.2); overflow: hidden; }
     .loader-bar::after { content: ""; display: block; width: 45%; height: 100%; background: var(--kop-gold-light); animation: slideBar 1.1s infinite; }
     @keyframes slideBar { 0% { transform: translateX(-110%); } 100% { transform: translateX(240%); } }
@@ -82,7 +81,7 @@
 
     .topbar { position: sticky; top: 0; z-index: 40; background: linear-gradient(135deg, #0f2e26, var(--kop-green)); color: #fff; border-bottom: 3px solid var(--kop-gold); }
     .topbar-inner { max-width: 1440px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .brand-title { margin: 0; font-size: 20px; font-weight: 800; } .brand-title span { color: var(--kop-gold-light); }
+    .brand-title { margin: 0; font-size: 20px; font-weight: 800; }
     .brand-sub { margin: 2px 0 0; font-size: 12px; color: #dce8e3; }
     .actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
     .pill { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 11px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,.12); border: 1px solid rgba(215,190,120,.38); max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -133,7 +132,7 @@
     .select, .input { height: 38px; padding: 0 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); font-size: 13px; }
     .input-sm { width: 72px; text-align: center; }
     .print-dropdown { position: relative; display: inline-block; }
-    .print-menu { position: absolute; right: 0; top: calc(100% + 6px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); min-width: 230px; z-index: 60; display: none; overflow: hidden; }
+    .print-menu { position: absolute; right: 0; top: calc(100% + 6px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); min-width: 240px; z-index: 60; display: none; overflow: hidden; }
     .print-menu.open { display: block; }
     .print-menu-label { padding: 6px 14px; font-size: 10.5px; font-weight: 700; color: var(--ink-muted); background: var(--surface-2); border-bottom: 1px solid var(--line); }
     .print-menu button { width: 100%; text-align: left; padding: 10px 14px; background: transparent; border: 0; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--kop-green); cursor: pointer; }
@@ -150,6 +149,18 @@
     .day-chip.active { background: var(--gold-tint); border-color: var(--kop-gold); color: #6e5314; font-weight: 600; }
     .chip-empty { font-size: 12px; color: var(--ink-muted); font-style: italic; }
 
+    /* Grid pengaturan Hari & Waktu JPL */
+    .day-config-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .day-config-card { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-2); overflow: hidden; }
+    .day-config-head { padding: 10px 14px; background: var(--kop-green); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .day-config-head label { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+    .day-config-body { padding: 12px 14px; }
+    .day-config-card.disabled .day-config-head { background: #64748b; }
+    .day-config-card.disabled .day-config-body { opacity: .45; pointer-events: none; }
+    .jpl-time-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+    .jpl-time-row span { font-size: 12px; font-weight: 700; color: var(--kop-green); min-width: 48px; }
+    .jpl-time-row input { flex: 1; height: 32px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--line); font-size: 12px; background: var(--surface); }
+
     .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 760px; }
     th { background: var(--kop-green); color: #fff; font-size: 12px; padding: 11px 13px; text-align: left; border-bottom: 3px solid var(--kop-gold); white-space: nowrap; }
@@ -157,6 +168,7 @@
     .slot { background: var(--kop-cream); border: 1px solid #dfd7be; border-left: 3.5px solid var(--kop-green); border-radius: 8px; padding: 6px 8px; margin-bottom: 5px; }
     .slot-title { font-weight: 700; font-size: 12px; color: var(--kop-green); }
     .slot-sub { font-size: 11px; color: #7a5e1d; }
+    .time-badge { display: inline-block; font-size: 10.5px; font-weight: 600; color: var(--ink-muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; margin-bottom: 4px; }
     .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--kop-tint); color: var(--kop-green); }
     .chip-mini, .chip-mapel { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--gold-tint); color: #7e611c; margin: 0 3px 3px 0; }
     .chip-kelas { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--kop-tint); color: var(--kop-green); margin: 0 3px 3px 0; }
@@ -196,11 +208,11 @@
   </style>
 </head>
 <body>
-  <div id="appLoader"><div class="loader-title">jadwaluna<span>✓</span></div><div class="loader-bar"></div></div>
+  <div id="appLoader"><div class="loader-title">jadwaluna</div><div class="loader-bar"></div></div>
 
   <div id="authGate">
     <div class="auth-card">
-      <div class="auth-head"><h2>jadwaluna<span>✓</span></h2><p>Setiap akun memiliki data jadwal sendiri (pengguna baru mulai dari 0)</p></div>
+      <div class="auth-head"><h2>jadwaluna</h2><p>Setiap akun memiliki data jadwal sendiri (pengguna baru mulai dari 0)</p></div>
       <div class="auth-body">
         <div class="auth-tabs">
           <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthMode('login')">Masuk</button>
@@ -221,7 +233,7 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <div><h1 class="brand-title">jadwaluna<span>✓</span></h1><p class="brand-sub">Pondok Pesantren Al-Bashiroh Purwakarta · Senin–Sabtu</p></div>
+      <div><h1 class="brand-title">jadwaluna</h1><p class="brand-sub">Pondok Pesantren Al-Bashiroh Purwakarta · Senin–Sabtu</p></div>
       <div class="actions no-print">
         <div class="pill" id="userBadge">Belum masuk</div>
         <div class="pill"><span class="pulse" id="syncDot"></span><span id="syncLabel">Memuat...</span></div>
@@ -245,6 +257,7 @@
       <button class="nav-tab" data-tab="guru">Data Guru</button>
       <button class="nav-tab" data-tab="kelas">Data Kelas</button>
       <button class="nav-tab" data-tab="kebutuhan">Kebutuhan Jam</button>
+      <button class="nav-tab" data-tab="waktu">Hari &amp; Waktu</button>
     </nav>
 
     <section id="panel-jadwal" class="panel active">
@@ -252,22 +265,17 @@
         <div class="card-head no-print">
           <h2>Matriks Jadwal Mengajar</h2>
           <div class="controls">
-            <label>JP/Hari <input class="input input-sm" type="number" id="periodsPerDay" min="1" value="8" onchange="updatePeriodsPerDay()" /></label>
             <select class="select" id="filterKelas" onchange="renderJadwal()"><option value="">Semua Kelas</option></select>
             <select class="select" id="filterGuru" onchange="renderJadwal()"><option value="">Semua Guru</option></select>
             <label class="btn btn-outline btn-sm" style="cursor:pointer;">Ganti Kop <input type="file" accept="image/*" hidden onchange="uploadKopImage(event)" /></label>
             <button class="btn btn-outline btn-sm" onclick="resetKopImage()">Kop Bawaan</button>
             <button class="btn btn-gold" onclick="generateSchedule()">Susun Otomatis</button>
             <div class="print-dropdown">
-              <button class="btn btn-green" onclick="togglePrintMenu(event)">Cetak ▾</button>
+              <button class="btn btn-green" onclick="togglePrintMenu(event)">Ekspor ▾</button>
               <div class="print-menu" id="printMenu">
-                <div class="print-menu-label">Cetak PDF</div>
-                <button type="button" onclick="printJadwalA4()">📄 Cetak PDF (Sesuai Filter)</button>
-                <div class="print-menu-label">Download Excel (.xlsx)</div>
-                <button type="button" onclick="exportExcel('filter')">📊 Sesuai Filter Saat Ini</button>
-                <button type="button" onclick="exportExcel('kelas')">🏫 Semua Kelas (Per Sheet)</button>
-                <button type="button" onclick="exportExcel('guru')">👨‍🏫 Semua Guru (Per Sheet)</button>
-                <button type="button" onclick="exportExcel('semua')">📚 Lengkap (Semua + Kelas + Guru)</button>
+                <div class="print-menu-label">Pilih Format Ekspor</div>
+                <button type="button" onclick="printJadwalA4()">📄 Ekspor PDF (Sesuai Filter)</button>
+                <button type="button" onclick="exportCSV()">📊 Ekspor Spreadsheet CSV (.csv)</button>
               </div>
             </div>
           </div>
@@ -348,6 +356,24 @@
       </div>
       <div class="card"><div class="card-head"><h2>Daftar Kebutuhan Jam</h2></div><div class="table-scroll"><table><thead><tr><th>Kelas</th><th>Mapel</th><th>JP/Pekan</th><th>Guru Pengampu</th><th>Aksi</th></tr></thead><tbody id="kebutuhanBody"></tbody></table></div></div>
     </section>
+
+    <section id="panel-waktu" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Pengaturan Hari &amp; Waktu JPL</h2>
+          <div class="controls">
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyMondayTimesToAll()">Salin Waktu Senin ke Semua Hari</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetDefaultTimes()">Reset Waktu Bawaan</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <p style="margin:0 0 14px;font-size:13px;color:var(--ink-muted);">
+            Tentukan hari aktif, jumlah JPL per hari, serta rentang jam setiap JPL. Setiap perubahan <strong>otomatis tersimpan</strong> dan langsung diterapkan ke matriks jadwal, Susun Otomatis, dan ekspor PDF/CSV.
+          </p>
+          <div class="day-config-grid" id="dayConfigGrid"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <div class="toast" id="toast"></div>
@@ -358,23 +384,86 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-    const EMPTY_STATE = () => ({ periodsPerDay: 8, guru: [], kelas: [], kebutuhan: [], jadwal: [] });
+    const DEFAULT_TIMES = [
+      "07:00 - 07:45", "07:45 - 08:30", "08:30 - 09:15", "09:15 - 10:00",
+      "10:15 - 11:00", "11:00 - 11:45", "11:45 - 12:30", "13:00 - 13:45",
+      "13:45 - 14:30", "14:30 - 15:15", "15:15 - 16:00", "16:00 - 16:45"
+    ];
+
+    function defaultDayConfig(count = 8) {
+      const cfg = {};
+      DAYS.forEach(d => {
+        cfg[d] = {
+          active: true,
+          count,
+          times: Array.from({ length: count }, (_, i) => DEFAULT_TIMES[i] || `${String(7 + i).padStart(2, "0")}:00 - ${String(8 + i).padStart(2, "0")}:00`)
+        };
+      });
+      return cfg;
+    }
+
+    const EMPTY_STATE = () => ({ periodsPerDay: 8, dayConfig: defaultDayConfig(8), guru: [], kelas: [], kebutuhan: [], jadwal: [] });
 
     let currentUser = null;
     let authMode = "login";
     let editingKebutuhanKey = null;
+    let autoSyncTimer = null;
     let state = EMPTY_STATE();
 
     function ownerId() { return currentUser ? currentUser.id : "guest"; }
     function cacheKey() { return `jadwaluna_state_${ownerId()}`; }
     function kopKey() { return `jadwaluna_kop_${ownerId()}`; }
     function weeklyKey() { return `jadwaluna_weekly_${ownerId()}`; }
+    function dayConfigKey() { return `jadwaluna_daycfg_${ownerId()}`; }
 
     function loadWeeklyLimits() { try { return JSON.parse(localStorage.getItem(weeklyKey()) || "{}"); } catch (_) { return {}; } }
     function saveWeeklyLimit(idGuru, val) {
       const m = loadWeeklyLimits();
       if (val && Number(val) > 0) m[idGuru] = Number(val); else delete m[idGuru];
       localStorage.setItem(weeklyKey(), JSON.stringify(m));
+    }
+
+    function loadDayConfig() {
+      try {
+        const raw = localStorage.getItem(dayConfigKey());
+        if (raw) return normalizeDayConfig(JSON.parse(raw), state.periodsPerDay || 8);
+      } catch (_) {}
+      return defaultDayConfig(state.periodsPerDay || 8);
+    }
+
+    function normalizeDayConfig(rawCfg, fallbackCount = 8) {
+      const cfg = {};
+      DAYS.forEach(d => {
+        const src = rawCfg && rawCfg[d] ? rawCfg[d] : {};
+        const active = src.active !== false;
+        const count = Math.max(0, Math.min(20, Number(src.count ?? fallbackCount) || 0));
+        const times = Array.from({ length: Math.max(count, 1) }, (_, i) => {
+          return (Array.isArray(src.times) && src.times[i]) ? String(src.times[i]) : (DEFAULT_TIMES[i] || `Jam ${i + 1}`);
+        }).slice(0, count);
+        cfg[d] = { active, count, times };
+      });
+      return cfg;
+    }
+
+    function saveDayConfig() {
+      localStorage.setItem(dayConfigKey(), JSON.stringify(state.dayConfig));
+    }
+
+    function getMaxPeriods() {
+      let mx = 1;
+      DAYS.forEach(d => {
+        const c = state.dayConfig[d];
+        if (c && c.active) mx = Math.max(mx, c.count);
+      });
+      state.jadwal.forEach(r => { mx = Math.max(mx, Number(r.jam_ke) || 0); });
+      return mx;
+    }
+
+    function getTotalWeeklySlots() {
+      return DAYS.reduce((acc, d) => {
+        const c = state.dayConfig[d];
+        return acc + (c && c.active ? c.count : 0);
+      }, 0);
     }
 
     function parseClassList(v) {
@@ -387,6 +476,7 @@
       const m = Object.assign(EMPTY_STATE(), raw || {});
       const wk = loadWeeklyLimits();
       m.periodsPerDay = Math.max(1, Number(m.periodsPerDay) || 8);
+      m.dayConfig = normalizeDayConfig(m.dayConfig || loadDayConfig(), m.periodsPerDay);
       m.guru = (m.guru || []).map(g => ({
         ...g,
         max_jam_hari: Math.max(1, Number(g.max_jam_hari) || 6),
@@ -403,15 +493,28 @@
 
     function loadCache() {
       try { const r = localStorage.getItem(cacheKey()); if (r) return normalizeState(JSON.parse(r)); } catch (_) {}
-      return EMPTY_STATE();
+      return normalizeState(EMPTY_STATE());
     }
-    function saveCache() { localStorage.setItem(cacheKey(), JSON.stringify(state)); }
+
+    // Auto-save ke localStorage & auto-sync ke Supabase (jika login)
+    function saveCache(triggerSync = false) {
+      localStorage.setItem(cacheKey(), JSON.stringify(state));
+      saveDayConfig();
+      if (triggerSync && currentUser) {
+        setSync(false, "Menyimpan...");
+        clearTimeout(autoSyncTimer);
+        autoSyncTimer = setTimeout(() => { pushAll(true); }, 700);
+      } else if (!currentUser) {
+        setSync(true, "Tersimpan Lokal");
+      }
+    }
 
     function resetWorkspaceToZero() {
       state = EMPTY_STATE();
       localStorage.removeItem(cacheKey());
       localStorage.removeItem(kopKey());
       localStorage.removeItem(weeklyKey());
+      localStorage.removeItem(dayConfigKey());
       render();
     }
 
@@ -444,7 +547,7 @@
       authGate.classList.add("hidden");
       userBadge.textContent = "Mode Lokal";
       resetWorkspaceToZero();
-      setSync(false, "Lokal (0)");
+      setSync(true, "Tersimpan Lokal");
     }
 
     async function logoutUser() {
@@ -490,63 +593,127 @@
       return classes.includes(String(idKelas));
     }
     function setSync(ok, lbl) { syncDot.className = "pulse " + (ok ? "ok" : "warn"); syncLabel.textContent = lbl; }
-    function notify(msg) { toast.textContent = msg; toast.classList.add("show"); clearTimeout(notify._t); notify._t = setTimeout(() => toast.classList.remove("show"), 3200); }
+    function notify(msg) { toast.textContent = msg; toast.classList.add("show"); clearTimeout(notify._t); notify._t = setTimeout(() => toast.classList.remove("show"), 3000); }
     function esc(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
-    function printJadwalA4() { printMenu?.classList.remove("open"); renderKop(); window.print(); }
-
-    function safeSheetName(name, used) {
-      let s = String(name || "Sheet").replace(/[\\/*?:[\]]/g, " ").trim().slice(0, 31) || "Sheet";
-      let out = s, i = 2;
-      while (used.has(out.toLowerCase())) { const suf = ` ${i++}`; out = s.slice(0, 31 - suf.length) + suf; }
-      used.add(out.toLowerCase()); return out;
-    }
-
-    function addScheduleSheet(wb, used, rawName, subtitle, rows, mode = "all") {
-      const ws = wb.addWorksheet(safeSheetName(rawName, used), { pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 1 } });
-      ws.columns = [{ width: 10 }, { width: 26 }, { width: 26 }, { width: 26 }, { width: 26 }, { width: 26 }, { width: 26 }];
-      ws.mergeCells("A1:G1"); const r1 = ws.getCell("A1"); r1.value = "JADWAL PELAJARAN — PONDOK PESANTREN AL-BASHIROH PURWAKARTA"; r1.font = { bold: true, size: 13, color: { argb: "FFFFFFFF" } }; r1.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF143D33" } }; r1.alignment = { horizontal: "center", vertical: "middle" }; ws.getRow(1).height = 26;
-      ws.mergeCells("A2:G2"); const r2 = ws.getCell("A2"); r2.value = `${subtitle}  •  Total: ${rows.length} JP`; r2.font = { bold: true, size: 10, color: { argb: "FF143D33" } }; ws.getRow(2).height = 20;
-      const map = {}, dayCount = Object.fromEntries(DAYS.map(d => [d, 0]));
-      let maxPeriod = Math.max(1, Number(state.periodsPerDay) || 8);
-      rows.forEach(r => { (map[`${r.hari}__${r.jam_ke}`] = map[`${r.hari}__${r.jam_ke}`] || []).push(r); if (dayCount[r.hari] !== undefined) dayCount[r.hari]++; maxPeriod = Math.max(maxPeriod, Number(r.jam_ke) || 0); });
-      const hr = ws.addRow(["JAM", ...DAYS.map(d => `${d.toUpperCase()} (${dayCount[d]})`)]); hr.height = 22;
-      hr.eachCell(c => { c.font = { bold: true, color: { argb: "FFFFFFFF" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF143D33" } }; c.alignment = { horizontal: "center", vertical: "middle" }; });
-      for (let p = 1; p <= maxPeriod; p++) {
-        const vals = [`Jam ${p}`]; let maxL = 1;
-        DAYS.forEach(d => {
-          const list = map[`${d}__${p}`] || [];
-          if (!list.length) vals.push("—");
-          else { const t = list.map(it => mode === "kelas" ? `${it.mapel}\n${it.nama_guru}` : mode === "guru" ? `${it.nama_kelas} · ${it.mapel}` : `${it.nama_kelas} · ${it.mapel}\n${it.nama_guru}`).join("\n──────\n"); maxL = Math.max(maxL, t.split("\n").length); vals.push(t); }
-        });
-        const row = ws.addRow(vals); row.height = Math.max(26, maxL * 14 + 6);
-        row.eachCell((c, col) => { c.alignment = { horizontal: col === 1 || c.value === "—" ? "center" : "left", vertical: "middle", wrapText: true }; c.border = { top: { style: "thin", color: { argb: "FFC7D1CB" } }, left: { style: "thin", color: { argb: "FFC7D1CB" } }, bottom: { style: "thin", color: { argb: "FFC7D1CB" } }, right: { style: "thin", color: { argb: "FFC7D1CB" } } }; });
-      }
-    }
-
-    async function exportExcel(scope = "filter") {
+    // EKSPOR PDF
+    function printJadwalA4() {
       printMenu?.classList.remove("open");
-      if (!state.jadwal.length) { notify("Belum ada jadwal untuk diunduh."); return; }
-      const wb = new ExcelJS.Workbook(); const used = new Set(); const today = new Date().toISOString().slice(0, 10);
-      let fileName = `jadwal-${today}.xlsx`;
-      if (scope === "filter") {
-        const fk = filterKelas.value, fg = filterGuru.value;
-        const rows = state.jadwal.filter(r => (!fk || r.id_kelas === fk) && (!fg || r.id_guru === fg));
-        addScheduleSheet(wb, used, "Jadwal", "Jadwal Terfilter", rows, fk ? "kelas" : (fg ? "guru" : "all"));
-      } else if (scope === "kelas") {
-        state.kelas.forEach(k => addScheduleSheet(wb, used, `Kelas ${k.nama_kelas}`, `Kelas ${k.nama_kelas}`, state.jadwal.filter(r => r.id_kelas === k.id_kelas), "kelas"));
-        fileName = `jadwal-semua-kelas-${today}.xlsx`;
-      } else if (scope === "guru") {
-        state.guru.forEach(g => addScheduleSheet(wb, used, g.nama_guru, `Guru ${g.nama_guru}`, state.jadwal.filter(r => r.id_guru === g.id_guru), "guru"));
-        fileName = `jadwal-semua-guru-${today}.xlsx`;
-      } else {
-        addScheduleSheet(wb, used, "Semua Jadwal", "Semua Kelas & Guru", state.jadwal, "all");
-        state.kelas.forEach(k => addScheduleSheet(wb, used, `K-${k.nama_kelas}`, `Kelas ${k.nama_kelas}`, state.jadwal.filter(r => r.id_kelas === k.id_kelas), "kelas"));
-        state.guru.forEach(g => addScheduleSheet(wb, used, `G-${g.nama_guru}`, `Guru ${g.nama_guru}`, state.jadwal.filter(r => r.id_guru === g.id_guru), "guru"));
-        fileName = `jadwal-lengkap-${today}.xlsx`;
+      renderKop();
+      window.print();
+    }
+
+    // EKSPOR SPREADSHEET CSV
+    function csvCell(v) {
+      const s = String(v ?? "").replace(/"/g, '""');
+      return `"${s}"`;
+    }
+
+    function exportCSV() {
+      printMenu?.classList.remove("open");
+      if (!state.jadwal.length) { notify("Belum ada jadwal untuk diekspor."); return; }
+      const fk = filterKelas.value, fg = filterGuru.value;
+      const rows = state.jadwal.filter(r => (!fk || r.id_kelas === fk) && (!fg || r.id_guru === fg));
+      if (!rows.length) { notify("Tidak ada jadwal pada filter saat ini."); return; }
+
+      const map = {};
+      rows.forEach(r => { (map[`${r.hari}__${r.jam_ke}`] = map[`${r.hari}__${r.jam_ke}`] || []).push(r); });
+      const maxPeriod = getMaxPeriods();
+      const activeDays = DAYS.filter(d => state.dayConfig[d]?.active !== false);
+
+      const header = ["JPL", ...activeDays.map(d => d.toUpperCase())].map(csvCell).join(",");
+      const lines = [header];
+
+      for (let p = 1; p <= maxPeriod; p++) {
+        const line = [`Jam ${p}`];
+        activeDays.forEach(d => {
+          const cfg = state.dayConfig[d];
+          const timeStr = (cfg && cfg.times[p - 1]) ? cfg.times[p - 1] : "";
+          const list = map[`${d}__${p}`] || [];
+          if (!cfg || p > cfg.count) {
+            line.push("-");
+          } else if (!list.length) {
+            line.push(timeStr ? `[${timeStr}] —` : "—");
+          } else {
+            const content = list.map(it => `${it.nama_kelas} - ${it.mapel} (${it.nama_guru})`).join(" | ");
+            line.push(timeStr ? `[${timeStr}] ${content}` : content);
+          }
+        });
+        lines.push(line.map(csvCell).join(","));
       }
-      const buf = await wb.xlsx.writeBuffer();
-      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = fileName; a.click();
+
+      const bom = "\uFEFF";
+      const blob = new Blob([bom + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `jadwaluna-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      notify("Spreadsheet CSV berhasil diekspor.");
+    }
+
+    // PENGATURAN HARI & WAKTU JPL
+    function renderDayConfig() {
+      dayConfigGrid.innerHTML = DAYS.map(d => {
+        const cfg = state.dayConfig[d] || { active: true, count: 8, times: [] };
+        const rows = Array.from({ length: cfg.count }, (_, i) => {
+          const val = cfg.times[i] || DEFAULT_TIMES[i] || "";
+          return `<div class="jpl-time-row">
+            <span>JPL ${i + 1}</span>
+            <input type="text" value="${esc(val)}" placeholder="07:00 - 07:45" onchange="updateDayTime('${d}', ${i}, this.value)" />
+          </div>`;
+        }).join("");
+        return `<div class="day-config-card ${cfg.active ? "" : "disabled"}">
+          <div class="day-config-head">
+            <label><input type="checkbox" ${cfg.active ? "checked" : ""} onchange="toggleDayActive('${d}', this.checked)" /> ${d}</label>
+            <div style="display:flex;align-items:center;gap:6px;font-size:12px;">
+              <span>JPL:</span>
+              <input type="number" min="0" max="20" value="${cfg.count}" style="width:58px;height:28px;border-radius:6px;border:0;text-align:center;font-weight:700;" onchange="updateDayCount('${d}', this.value)" />
+            </div>
+          </div>
+          <div class="day-config-body">${rows || `<span class="chip-empty">Tidak ada JPL</span>`}</div>
+        </div>`;
+      }).join("");
+    }
+
+    function toggleDayActive(day, active) {
+      state.dayConfig[day].active = active;
+      saveCache(true);
+      render();
+    }
+
+    function updateDayCount(day, countVal) {
+      const c = Math.max(0, Math.min(20, Number(countVal) || 0));
+      const oldTimes = state.dayConfig[day].times || [];
+      state.dayConfig[day].count = c;
+      state.dayConfig[day].times = Array.from({ length: c }, (_, i) => oldTimes[i] || DEFAULT_TIMES[i] || `${String(7 + i).padStart(2, "0")}:00 - ${String(8 + i).padStart(2, "0")}:00`);
+      saveCache(true);
+      render();
+    }
+
+    function updateDayTime(day, idx, val) {
+      state.dayConfig[day].times[idx] = val.trim();
+      saveCache(true);
+      renderJadwal();
+    }
+
+    function copyMondayTimesToAll() {
+      const src = state.dayConfig["Senin"];
+      if (!src) return;
+      DAYS.forEach(d => {
+        if (d === "Senin") return;
+        state.dayConfig[d].count = src.count;
+        state.dayConfig[d].times = src.times.slice();
+      });
+      saveCache(true);
+      render();
+      notify("Waktu JPL Senin disalin ke semua hari.");
+    }
+
+    function resetDefaultTimes() {
+      state.dayConfig = defaultDayConfig(8);
+      saveCache(true);
+      render();
+      notify("Waktu JPL direset ke bawaan.");
     }
 
     function renderKelasChips(selected = []) {
@@ -574,7 +741,6 @@
     }
     function getSelectedAvoidDays() { return [...document.querySelectorAll('input[name="avoidDay"]:checked')].map(el => el.value); }
     document.querySelectorAll(".nav-tab").forEach(btn => btn.addEventListener("click", () => { document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active")); document.querySelectorAll(".panel").forEach(p => p.classList.remove("active")); btn.classList.add("active"); document.getElementById("panel-" + btn.dataset.tab).classList.add("active"); }));
-    function updatePeriodsPerDay() { state.periodsPerDay = Math.max(1, Number(periodsPerDay.value) || 8); saveCache(); renderJadwal(); }
 
     async function pullData(silent = false) {
       if (!currentUser) { render(); return; }
@@ -590,27 +756,28 @@
         if (err) throw new Error(err.message || "Query gagal");
 
         const remoteState = normalizeState({
-          periodsPerDay: state.periodsPerDay,
+          periodsPerDay: localBackup.periodsPerDay,
+          dayConfig: localBackup.dayConfig,
           guru: g.data || [],
           kelas: k.data || [],
           kebutuhan: b.data || [],
           jadwal: j.data || []
         });
 
-        // Cegah refresh menimpa data lokal dengan 0 jika cloud masih kosong
+        // Pertahankan data lokal yang sudah diedit agar tidak tertimpa balik menjadi kosong
         if (!hasAnyData(remoteState) && hasAnyData(localBackup)) {
           state = localBackup;
           setSync(false, "Lokal (Belum Sync)");
-          if (!silent) notify("Cloud masih kosong. Data lokal dipertahankan, klik Sinkronkan.");
+          if (!silent) notify("Cloud masih kosong. Data lokal dipertahankan.");
         } else {
           state = remoteState;
-          saveCache();
+          saveCache(false);
           setSync(true, "Tersinkron");
           if (!silent) notify("Data akun diperbarui.");
         }
       } catch (e) {
         if (hasAnyData(localBackup)) state = localBackup;
-        setSync(false, "Lokal");
+        setSync(false, "Tersimpan Lokal");
         if (!silent) notify("Gagal muat cloud: " + e.message);
       }
       render();
@@ -625,8 +792,8 @@
       if (res.error) throw new Error(`${table}: ${res.error.message}`);
     }
 
-    async function pushAll() {
-      if (!currentUser) { notify("Masuk akun untuk sinkron ke cloud."); return; }
+    async function pushAll(silent = false) {
+      if (!currentUser) { if (!silent) notify("Masuk akun untuk sinkron ke cloud."); return; }
       const uid = currentUser.id;
       setSync(false, "Menyimpan...");
       try {
@@ -661,12 +828,12 @@
           );
           if (insErr) throw new Error(`jadwal (simpan): ${insErr.message}`);
         }
-        saveCache();
+        saveCache(false);
         setSync(true, "Tersinkron");
-        notify("Tersinkron ke akun.");
+        if (!silent) notify("Tersinkron ke akun.");
       } catch (e) {
         setSync(false, "Gagal Sync");
-        notify("Gagal sinkron: " + e.message);
+        if (!silent) notify("Gagal sinkron: " + e.message);
       }
     }
 
@@ -685,7 +852,7 @@
       saveWeeklyLimit(row.id_guru, maxPekanVal);
       const i = state.guru.findIndex(x => x.id_guru === row.id_guru);
       if (i >= 0) state.guru[i] = row; else state.guru.push(row);
-      saveCache(); render(); resetGuruForm(); notify("Guru tersimpan.");
+      saveCache(true); render(); resetGuruForm(); notify("Guru otomatis tersimpan.");
     }
     function editGuru(id) {
       const g = state.guru.find(x => x.id_guru === id);
@@ -702,22 +869,22 @@
       renderKelasChips([]);
       renderAvoidChips([]);
     }
-    async function deleteGuru(id) { saveWeeklyLimit(id, null); state.guru = state.guru.filter(x => x.id_guru !== id); saveCache(); render(); }
+    async function deleteGuru(id) { saveWeeklyLimit(id, null); state.guru = state.guru.filter(x => x.id_guru !== id); saveCache(true); render(); notify("Guru dihapus."); }
 
-    async function saveKelas(e) { e.preventDefault(); const row = { id_kelas: kId.value.trim(), nama_kelas: kNama.value.trim(), tingkat: kTingkat.value.trim() }; const i = state.kelas.findIndex(x => x.id_kelas === row.id_kelas); if (i >= 0) state.kelas[i] = row; else state.kelas.push(row); saveCache(); render(); resetKelasForm(); notify("Kelas tersimpan."); }
+    async function saveKelas(e) { e.preventDefault(); const row = { id_kelas: kId.value.trim(), nama_kelas: kNama.value.trim(), tingkat: kTingkat.value.trim() }; const i = state.kelas.findIndex(x => x.id_kelas === row.id_kelas); if (i >= 0) state.kelas[i] = row; else state.kelas.push(row); saveCache(true); render(); resetKelasForm(); notify("Kelas otomatis tersimpan."); }
     function editKelas(id) { const k = state.kelas.find(x => x.id_kelas === id); if (!k) return; kelasFormTitle.textContent = "Edit Kelas · " + k.id_kelas; kId.value = k.id_kelas; kNama.value = k.nama_kelas; kTingkat.value = k.tingkat || ""; }
     function resetKelasForm() { kelasForm.reset(); kelasFormTitle.textContent = "Tambah Kelas"; }
     async function deleteKelas(id) {
       state.kelas = state.kelas.filter(x => x.id_kelas !== id);
       state.kebutuhan = state.kebutuhan.filter(x => x.id_kelas !== id);
       state.guru = state.guru.map(g => ({ ...g, kelas_diampu: parseClassList(g.kelas_diampu).filter(c => c !== id) }));
-      saveCache(); render();
+      saveCache(true); render(); notify("Kelas dihapus.");
     }
 
-    async function saveKebutuhan(e) { e.preventDefault(); const row = { id_kelas: bKelas.value, mapel: bMapel.value.trim(), jam_per_minggu: Math.max(1, Number(bJam.value) || 2) }; if (editingKebutuhanKey) { const old = editingKebutuhanKey; if (old.id_kelas !== row.id_kelas || old.mapel.toLowerCase() !== row.mapel.toLowerCase()) state.kebutuhan = state.kebutuhan.filter(x => !(x.id_kelas === old.id_kelas && x.mapel === old.mapel)); } const i = state.kebutuhan.findIndex(x => x.id_kelas === row.id_kelas && x.mapel.toLowerCase() === row.mapel.toLowerCase()); if (i >= 0) state.kebutuhan[i] = row; else state.kebutuhan.push(row); saveCache(); render(); resetKebutuhanForm(); notify("Kebutuhan tersimpan."); }
+    async function saveKebutuhan(e) { e.preventDefault(); const row = { id_kelas: bKelas.value, mapel: bMapel.value.trim(), jam_per_minggu: Math.max(1, Number(bJam.value) || 2) }; if (editingKebutuhanKey) { const old = editingKebutuhanKey; if (old.id_kelas !== row.id_kelas || old.mapel.toLowerCase() !== row.mapel.toLowerCase()) state.kebutuhan = state.kebutuhan.filter(x => !(x.id_kelas === old.id_kelas && x.mapel === old.mapel)); } const i = state.kebutuhan.findIndex(x => x.id_kelas === row.id_kelas && x.mapel.toLowerCase() === row.mapel.toLowerCase()); if (i >= 0) state.kebutuhan[i] = row; else state.kebutuhan.push(row); saveCache(true); render(); resetKebutuhanForm(); notify("Kebutuhan otomatis tersimpan."); }
     function editKebutuhan(idKelas, mapel) { const b = state.kebutuhan.find(x => x.id_kelas === idKelas && x.mapel === mapel); if (!b) return; editingKebutuhanKey = { id_kelas: b.id_kelas, mapel: b.mapel }; kebutuhanFormTitle.textContent = `Edit Kebutuhan · ${b.mapel}`; bKelas.value = b.id_kelas; bMapel.value = b.mapel; bJam.value = b.jam_per_minggu; }
     function resetKebutuhanForm() { editingKebutuhanKey = null; kebutuhanForm.reset(); bJam.value = 2; kebutuhanFormTitle.textContent = "Atur Kebutuhan Jam per Kelas"; }
-    async function deleteKebutuhan(idKelas, mapel) { state.kebutuhan = state.kebutuhan.filter(x => !(x.id_kelas === idKelas && x.mapel === mapel)); saveCache(); render(); }
+    async function deleteKebutuhan(idKelas, mapel) { state.kebutuhan = state.kebutuhan.filter(x => !(x.id_kelas === idKelas && x.mapel === mapel)); saveCache(true); render(); notify("Kebutuhan dihapus."); }
 
     function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -728,24 +895,28 @@
         const cands = state.guru.filter(g => teacherHasSubject(g, req.mapel) && teacherHasClass(g, req.id_kelas));
         for (let i = 0; i < (Number(req.jam_per_minggu) || 0); i++) slots.push({ id_kelas: req.id_kelas, mapel: req.mapel, cands });
       });
-      const periods = Math.max(1, Number(state.periodsPerDay) || 8);
-      const grid = {}; state.kelas.forEach(k => { grid[k.id_kelas] = Array.from({ length: DAYS.length }, () => Array(periods).fill(null)); });
+      const maxP = getMaxPeriods();
+      const grid = {}; state.kelas.forEach(k => { grid[k.id_kelas] = Array.from({ length: DAYS.length }, () => Array(maxP).fill(null)); });
       const busy = {}, daily = {}, weekly = {};
-      state.guru.forEach(g => { busy[g.id_guru] = Array.from({ length: DAYS.length }, () => Array(periods).fill(false)); daily[g.id_guru] = Array(DAYS.length).fill(0); weekly[g.id_guru] = 0; });
+      state.guru.forEach(g => { busy[g.id_guru] = Array.from({ length: DAYS.length }, () => Array(maxP).fill(false)); daily[g.id_guru] = Array(DAYS.length).fill(0); weekly[g.id_guru] = 0; });
       let iter = 0;
       function solve(idx) {
         if (idx === slots.length) return true; if (iter++ > 120000) return false;
         const s = slots[idx]; if (!s.cands.length) return solve(idx + 1);
-        for (const d of shuffle(DAYS.map((_, i) => i))) for (let p = 0; p < periods; p++) {
-          if (grid[s.id_kelas][d][p]) continue;
-          for (const g of shuffle(s.cands)) {
-            if (busy[g.id_guru][d][p]) continue;
-            if (new Set(parseAvoidDays(g.hari_hindari).map(x => x.toLowerCase())).has(DAYS[d].toLowerCase())) continue;
-            if (daily[g.id_guru][d] >= (Number(g.max_jam_hari) || 6)) continue;
-            if (g.max_jam_pekan && weekly[g.id_guru] >= Number(g.max_jam_pekan)) continue;
-            grid[s.id_kelas][d][p] = { mapel: s.mapel, g }; busy[g.id_guru][d][p] = true; daily[g.id_guru][d]++; weekly[g.id_guru]++;
-            if (solve(idx + 1)) return true;
-            grid[s.id_kelas][d][p] = null; busy[g.id_guru][d][p] = false; daily[g.id_guru][d]--; weekly[g.id_guru]--;
+        for (const d of shuffle(DAYS.map((_, i) => i))) {
+          const dayCfg = state.dayConfig[DAYS[d]];
+          if (!dayCfg || !dayCfg.active || dayCfg.count <= 0) continue;
+          for (let p = 0; p < dayCfg.count; p++) {
+            if (grid[s.id_kelas][d][p]) continue;
+            for (const g of shuffle(s.cands)) {
+              if (busy[g.id_guru][d][p]) continue;
+              if (new Set(parseAvoidDays(g.hari_hindari).map(x => x.toLowerCase())).has(DAYS[d].toLowerCase())) continue;
+              if (daily[g.id_guru][d] >= (Number(g.max_jam_hari) || 6)) continue;
+              if (g.max_jam_pekan && weekly[g.id_guru] >= Number(g.max_jam_pekan)) continue;
+              grid[s.id_kelas][d][p] = { mapel: s.mapel, g }; busy[g.id_guru][d][p] = true; daily[g.id_guru][d]++; weekly[g.id_guru]++;
+              if (solve(idx + 1)) return true;
+              grid[s.id_kelas][d][p] = null; busy[g.id_guru][d][p] = false; daily[g.id_guru][d]--; weekly[g.id_guru]--;
+            }
           }
         }
         return false;
@@ -753,19 +924,21 @@
       solve(0);
       const classMap = Object.fromEntries(state.kelas.map(k => [k.id_kelas, k.nama_kelas]));
       const out = [];
-      Object.keys(grid).forEach(kId => { for (let d = 0; d < DAYS.length; d++) for (let p = 0; p < periods; p++) { const cell = grid[kId][d][p]; if (cell) out.push({ hari: DAYS[d], jam_ke: p + 1, id_kelas: kId, nama_kelas: classMap[kId] || kId, mapel: cell.mapel, id_guru: cell.g.id_guru, nama_guru: cell.g.nama_guru }); } });
-      state.jadwal = out; saveCache(); render(); notify(`Tersusun ${out.length} JP.`);
+      Object.keys(grid).forEach(kId => { for (let d = 0; d < DAYS.length; d++) for (let p = 0; p < maxP; p++) { const cell = grid[kId][d][p]; if (cell) out.push({ hari: DAYS[d], jam_ke: p + 1, id_kelas: kId, nama_kelas: classMap[kId] || kId, mapel: cell.mapel, id_guru: cell.g.id_guru, nama_guru: cell.g.nama_guru }); } });
+      state.jadwal = out; saveCache(true); render(); notify(`Tersusun ${out.length} JP & otomatis tersimpan.`);
     }
 
     function render() {
-      const periods = Math.max(1, Number(state.periodsPerDay) || 8); periodsPerDay.value = periods;
+      const totalWeeklySlots = getTotalWeeklySlots();
+      const activeDayCount = DAYS.filter(d => state.dayConfig[d]?.active).length || 1;
       const totalNeed = state.kebutuhan.reduce((a, b) => a + (Number(b.jam_per_minggu) || 0), 0);
       kpiGuru.textContent = state.guru.length; kpiGuruSub.textContent = `${state.jadwal.length} JP terjadwal`;
-      kpiKelas.textContent = state.kelas.length; kpiJP.textContent = totalNeed; kpiRataHari.textContent = `${(totalNeed / DAYS.length).toFixed(1)} JP/hari`;
-      kpiJadwal.textContent = state.jadwal.length; kpiSlotHari.textContent = `${periods} JP/hari`;
+      kpiKelas.textContent = state.kelas.length; kpiJP.textContent = totalNeed; kpiRataHari.textContent = `${(totalNeed / activeDayCount).toFixed(1)} JP/hari`;
+      kpiJadwal.textContent = state.jadwal.length; kpiSlotHari.textContent = `${totalWeeklySlots} slot/pekan (${activeDayCount} hari)`;
 
       const selectedKelasNow = getSelectedKelas();
       renderKelasChips(selectedKelasNow);
+      renderDayConfig();
 
       const classMap = Object.fromEntries(state.kelas.map(k => [k.id_kelas, k.nama_kelas]));
       const cnt = {}; state.jadwal.forEach(r => { cnt[r.id_guru] = (cnt[r.id_guru] || 0) + 1; });
@@ -796,12 +969,29 @@
       const fk = filterKelas.value, fg = filterGuru.value;
       const rows = state.jadwal.filter(r => (!fk || r.id_kelas === fk) && (!fg || r.id_guru === fg));
       const map = {}, dayCount = Object.fromEntries(DAYS.map(d => [d, 0]));
-      let maxPeriod = Math.max(1, Number(state.periodsPerDay) || 8);
-      rows.forEach(r => { (map[`${r.hari}__${r.jam_ke}`] = map[`${r.hari}__${r.jam_ke}`] || []).push(r); if (dayCount[r.hari] !== undefined) dayCount[r.hari]++; maxPeriod = Math.max(maxPeriod, Number(r.jam_ke) || 0); });
+      const maxPeriod = getMaxPeriods();
+      rows.forEach(r => { (map[`${r.hari}__${r.jam_ke}`] = map[`${r.hari}__${r.jam_ke}`] || []).push(r); if (dayCount[r.hari] !== undefined) dayCount[r.hari]++; });
       const weekTotal = Object.values(dayCount).reduce((a, b) => a + b, 0);
       recapGrid.innerHTML = DAYS.map(d => `<div class="recap-item"><div>${d}</div><div class="recap-num">${dayCount[d]}</div></div>`).join("") + `<div class="recap-item total"><div>Total Pekan</div><div class="recap-num">${weekTotal}</div></div>`;
-      let tbl = `<table><thead><tr><th>Jam</th>${DAYS.map(d => `<th>${d} (${dayCount[d]})</th>`).join("")}</tr></thead><tbody>`;
-      for (let p = 1; p <= maxPeriod; p++) { tbl += `<tr><td><strong>Jam ${p}</strong></td>`; DAYS.forEach(d => { const list = map[`${d}__${p}`] || []; tbl += `<td>${list.length ? list.map(it => `<div class="slot"><div class="slot-title">${esc(it.nama_kelas)} · ${esc(it.mapel)}</div><div class="slot-sub">${esc(it.nama_guru)}</div></div>`).join("") : "—"}</td>`; }); tbl += "</tr>"; }
+      let tbl = `<table><thead><tr><th>Jam</th>${DAYS.map(d => {
+        const cfg = state.dayConfig[d];
+        return `<th>${d} (${dayCount[d]}/${cfg?.active ? cfg.count : 0})</th>`;
+      }).join("")}</tr></thead><tbody>`;
+      for (let p = 1; p <= maxPeriod; p++) {
+        tbl += `<tr><td><strong>Jam ${p}</strong></td>`;
+        DAYS.forEach(d => {
+          const cfg = state.dayConfig[d];
+          if (!cfg || !cfg.active || p > cfg.count) {
+            tbl += `<td style="background:#f1f5f2;color:#94a39e;text-align:center;">—</td>`;
+            return;
+          }
+          const timeStr = cfg.times[p - 1] || "";
+          const timeHtml = timeStr ? `<div class="time-badge">${esc(timeStr)}</div>` : "";
+          const list = map[`${d}__${p}`] || [];
+          tbl += `<td>${timeHtml}${list.length ? list.map(it => `<div class="slot"><div class="slot-title">${esc(it.nama_kelas)} · ${esc(it.mapel)}</div><div class="slot-sub">${esc(it.nama_guru)}</div></div>`).join("") : `<div>—</div>`}</td>`;
+        });
+        tbl += "</tr>";
+      }
       jadwalDesktop.innerHTML = tbl + "</tbody></table>";
     }
 
