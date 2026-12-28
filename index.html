@@ -160,10 +160,12 @@
     th { background: var(--kop-green); color: #fff; font-size: 12px; padding: 11px 13px; text-align: left; border-bottom: 3px solid var(--kop-gold); white-space: nowrap; }
     td { padding: 11px 13px; font-size: 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
     .slot { background: var(--kop-cream); border: 1px solid #dfd7be; border-left: 3.5px solid var(--kop-green); border-radius: 8px; padding: 6px 8px; margin-bottom: 5px; }
+    .slot.fixed-slot { background: #f3f7f5; border-color: #b7cec4; border-left-color: var(--kop-gold); }
     .slot-title { font-weight: 700; font-size: 12px; color: var(--kop-green); }
     .slot-sub { font-size: 11px; color: #7a5e1d; }
     .time-badge { display: inline-block; font-size: 10.5px; font-weight: 600; color: var(--ink-muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; margin-bottom: 4px; }
     .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--kop-tint); color: var(--kop-green); }
+    .badge-gold { background: var(--gold-tint); color: #7a5e1d; }
     .chip-mini, .chip-mapel { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--gold-tint); color: #7e611c; margin: 0 3px 3px 0; }
     .chip-kelas { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--kop-tint); color: var(--kop-green); margin: 0 3px 3px 0; }
     .row-actions { display: flex; gap: 6px; }
@@ -255,7 +257,7 @@
   <main class="shell">
     <section class="kpi-grid">
       <div class="kpi"><div class="kpi-label">Guru Aktif</div><div class="kpi-val" id="kpiGuru">0</div><div class="kpi-sub" id="kpiGuruSub">0 JP terjadwal</div></div>
-      <div class="kpi"><div class="kpi-label">Rombel / Kelas</div><div class="kpi-val" id="kpiKelas">0</div><div class="kpi-sub">Senin – Sabtu</div></div>
+      <div class="kpi"><div class="kpi-label">Rombel / Kelas</div><div class="kpi-val" id="kpiKelas">0</div><div class="kpi-sub" id="kpiHalaqohSub">0 halaqoh</div></div>
       <div class="kpi"><div class="kpi-label">Kebutuhan / Pekan</div><div class="kpi-val" id="kpiJP">0</div><div class="kpi-sub" id="kpiRataHari">0 JP/hari</div></div>
       <div class="kpi"><div class="kpi-label">Jam Terjadwal</div><div class="kpi-val" id="kpiJadwal">0</div><div class="kpi-sub" id="kpiSlotHari">8 JP/hari</div></div>
     </section>
@@ -265,6 +267,7 @@
       <button class="nav-tab" data-tab="guru">Data Guru</button>
       <button class="nav-tab" data-tab="kelas">Data Kelas</button>
       <button class="nav-tab" data-tab="kebutuhan">Kebutuhan Jam</button>
+      <button class="nav-tab" data-tab="halaqoh">Halaqoh &amp; Muroja'ah</button>
       <button class="nav-tab" data-tab="waktu">Hari &amp; Waktu</button>
     </nav>
 
@@ -297,7 +300,7 @@
         </div>
       </div>
 
-      <div class="card no-print"><div class="card-head"><h2>Rekap Jadwal per Guru</h2></div><div class="table-scroll"><table><thead><tr><th>Guru</th><th>Mapel</th><th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th><th>Total</th></tr></thead><tbody id="rekapGuruBody"></tbody></table></div></div>
+      <div class="card no-print"><div class="card-head"><h2>Rekap Jadwal per Guru (Kelas + Halaqoh)</h2></div><div class="table-scroll"><table><thead><tr><th>Guru</th><th>Mapel</th><th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th><th>Total</th></tr></thead><tbody id="rekapGuruBody"></tbody></table></div></div>
       <div class="card no-print"><div class="card-head"><h2>Rekap Jadwal per Kelas</h2></div><div class="table-scroll"><table><thead><tr><th>Kelas</th><th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th><th>Total</th></tr></thead><tbody id="rekapKelasBody"></tbody></table></div></div>
       <div class="card no-print"><div class="card-head"><h2>Daftar Pelajaran &amp; Guru Pengampu</h2></div><div class="table-scroll"><table><thead><tr><th>Kelas</th><th>Mapel</th><th>JP/Pekan</th><th>Guru Pengampu</th></tr></thead><tbody id="mappingKelasBody"></tbody></table></div></div>
     </section>
@@ -366,10 +369,46 @@
       <div class="card"><div class="card-head"><h2>Daftar Kebutuhan Jam</h2></div><div class="table-scroll"><table><thead><tr><th>Kelas</th><th>Mapel</th><th>JP/Pekan</th><th>Guru Pengampu</th><th>Aksi</th></tr></thead><tbody id="kebutuhanBody"></tbody></table></div></div>
     </section>
 
+    <section id="panel-halaqoh" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <h2 id="halaqohFormTitle">Jadwal Tetap Halaqoh &amp; Muroja'ah</h2>
+          <button class="btn btn-outline btn-sm" onclick="resetHalaqohForm()">Bersihkan</button>
+        </div>
+        <div class="card-body">
+          <p style="margin:0 0 12px;font-size:13px;color:var(--ink-muted);">
+            Terpisah dari kelas reguler &amp; <strong>tidak diubah</strong> saat klik Susun Otomatis. Guru pengampu diambil langsung dari Data Guru.
+          </p>
+          <form id="halaqohForm" onsubmit="saveHalaqoh(event)">
+            <input type="hidden" id="hId" />
+            <div class="form-grid">
+              <div class="field"><label>Nama Halaqoh / Kelompok</label><input class="input" id="hKelompok" placeholder="Contoh: Halaqoh A / Tahfidz 1" required /></div>
+              <div class="field">
+                <label>Sesi Waktu</label>
+                <select class="select" id="hSesi" onchange="applyHalaqohDefaultTime()">
+                  <option value="Subuh">Halaqoh — Ba'da Subuh</option>
+                  <option value="Maghrib">Halaqoh — Ba'da Maghrib</option>
+                  <option value="Isya">Muroja'ah — Ba'da Isya</option>
+                </select>
+              </div>
+              <div class="field"><label>Rentang Jam</label><input class="input" id="hWaktu" value="05:00 - 06:15" required /></div>
+              <div class="field"><label>Guru Pengampu</label><select class="select" id="hGuru" required></select></div>
+              <div class="field span-2"><label>Hari Aktif</label><div class="day-chips" id="hDayChips"></div></div>
+              <div><button class="btn btn-gold" type="submit" style="width:100%;">Simpan Sesi Tetap</button></div>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Daftar Sesi Tetap Halaqoh &amp; Muroja'ah</h2></div>
+        <div class="table-scroll"><table><thead><tr><th>Kelompok</th><th>Sesi</th><th>Waktu</th><th>Guru Pengampu</th><th>Hari</th><th>Aksi</th></tr></thead><tbody id="halaqohBody"></tbody></table></div>
+      </div>
+    </section>
+
     <section id="panel-waktu" class="panel">
       <div class="card">
         <div class="card-head">
-          <h2>Pengaturan Hari &amp; Waktu JPL</h2>
+          <h2>Pengaturan Hari &amp; Waktu JPL (Kelas Reguler)</h2>
           <div class="controls">
             <button type="button" class="btn btn-outline btn-sm" onclick="copyMondayTimesToAll()">Salin Waktu Senin ke Semua Hari</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="resetDefaultTimes()">Reset Waktu Bawaan</button>
@@ -377,7 +416,7 @@
         </div>
         <div class="card-body">
           <p style="margin:0 0 14px;font-size:13px;color:var(--ink-muted);">
-            Tentukan hari aktif, jumlah JPL per hari, serta rentang jam setiap JPL. Setiap perubahan <strong>otomatis tersimpan</strong> dan langsung diterapkan ke matriks jadwal, Susun Otomatis, dan ekspor PDF/CSV.
+            Tentukan hari aktif, jumlah JPL per hari, serta rentang jam setiap JPL. Setiap perubahan <strong>otomatis tersimpan</strong>.
           </p>
           <div class="day-config-grid" id="dayConfigGrid"></div>
         </div>
@@ -393,6 +432,11 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const SESI_META = {
+      Subuh: { label: "Halaqoh (Ba'da Subuh)", defaultTime: "05:00 - 06:15" },
+      Maghrib: { label: "Halaqoh (Ba'da Maghrib)", defaultTime: "18:15 - 19:15" },
+      Isya: { label: "Muroja'ah (Ba'da Isya)", defaultTime: "20:00 - 21:00" }
+    };
     const DEFAULT_TIMES = [
       "07:00 - 07:45", "07:45 - 08:30", "08:30 - 09:15", "09:15 - 10:00",
       "10:15 - 11:00", "11:00 - 11:45", "11:45 - 12:30", "13:00 - 13:45",
@@ -411,7 +455,7 @@
       return cfg;
     }
 
-    const EMPTY_STATE = () => ({ periodsPerDay: 8, dayConfig: defaultDayConfig(8), guru: [], kelas: [], kebutuhan: [], jadwal: [] });
+    const EMPTY_STATE = () => ({ periodsPerDay: 8, dayConfig: defaultDayConfig(8), guru: [], kelas: [], kebutuhan: [], halaqoh: [], jadwal: [] });
 
     let currentUser = null;
     let authMode = "login";
@@ -486,6 +530,14 @@
       const wk = loadWeeklyLimits();
       m.periodsPerDay = Math.max(1, Number(m.periodsPerDay) || 8);
       m.dayConfig = normalizeDayConfig(m.dayConfig || loadDayConfig(), m.periodsPerDay);
+      m.halaqoh = Array.isArray(m.halaqoh) ? m.halaqoh.map(h => ({
+        id: h.id || ("h_" + Math.random().toString(36).slice(2, 8)),
+        kelompok: String(h.kelompok || "").trim(),
+        sesi: SESI_META[h.sesi] ? h.sesi : "Subuh",
+        waktu: String(h.waktu || SESI_META[h.sesi]?.defaultTime || "").trim(),
+        id_guru: String(h.id_guru || "").trim(),
+        hari: parseAvoidDays(h.hari)
+      })) : [];
       m.guru = (m.guru || []).map(g => ({
         ...g,
         max_jam_hari: Math.max(1, Number(g.max_jam_hari) || 6),
@@ -497,7 +549,7 @@
     }
 
     function hasAnyData(s) {
-      return Boolean((s?.guru?.length || 0) + (s?.kelas?.length || 0) + (s?.kebutuhan?.length || 0) + (s?.jadwal?.length || 0));
+      return Boolean((s?.guru?.length || 0) + (s?.kelas?.length || 0) + (s?.kebutuhan?.length || 0) + (s?.halaqoh?.length || 0) + (s?.jadwal?.length || 0));
     }
 
     function loadCache() {
@@ -626,35 +678,48 @@
 
     function exportCSV() {
       closePrintMenu();
-      if (!state.jadwal.length) { notify("Belum ada jadwal untuk diekspor."); return; }
       const fk = filterKelas.value, fg = filterGuru.value;
       const rows = state.jadwal.filter(r => (!fk || r.id_kelas === fk) && (!fg || r.id_guru === fg));
-      if (!rows.length) { notify("Tidak ada jadwal pada filter saat ini."); return; }
+      const hRows = state.halaqoh.filter(h => !fg || h.id_guru === fg);
+      if (!rows.length && !hRows.length) { notify("Belum ada jadwal untuk diekspor."); return; }
 
       const map = {};
       rows.forEach(r => { (map[`${r.hari}__${r.jam_ke}`] = map[`${r.hari}__${r.jam_ke}`] || []).push(r); });
       const maxPeriod = getMaxPeriods();
       const activeDays = DAYS.filter(d => state.dayConfig[d]?.active !== false);
 
-      const header = ["JPL", ...activeDays.map(d => d.toUpperCase())].map(csvCell).join(",");
-      const lines = [header];
-
+      const lines = [["JPL", ...activeDays.map(d => d.toUpperCase())].map(csvCell).join(",")];
       for (let p = 1; p <= maxPeriod; p++) {
         const line = [`Jam ${p}`];
         activeDays.forEach(d => {
           const cfg = state.dayConfig[d];
           const timeStr = (cfg && cfg.times[p - 1]) ? cfg.times[p - 1] : "";
           const list = map[`${d}__${p}`] || [];
-          if (!cfg || p > cfg.count) {
-            line.push("-");
-          } else if (!list.length) {
-            line.push(timeStr ? `[${timeStr}] —` : "—");
-          } else {
+          if (!cfg || p > cfg.count) line.push("-");
+          else if (!list.length) line.push(timeStr ? `[${timeStr}] —` : "—");
+          else {
             const content = list.map(it => `${it.nama_kelas} - ${it.mapel} (${it.nama_guru})`).join(" | ");
             line.push(timeStr ? `[${timeStr}] ${content}` : content);
           }
         });
         lines.push(line.map(csvCell).join(","));
+      }
+
+      if (hRows.length) {
+        lines.push("");
+        lines.push(["SESI TETAP HALAQOH & MUROJA'AH", ...activeDays.map(d => d.toUpperCase())].map(csvCell).join(","));
+        ["Subuh", "Maghrib", "Isya"].forEach(sesi => {
+          const line = [SESI_META[sesi].label];
+          activeDays.forEach(d => {
+            const matches = hRows.filter(h => h.sesi === sesi && h.hari.includes(d));
+            if (!matches.length) line.push("—");
+            else line.push(matches.map(h => {
+              const g = state.guru.find(x => x.id_guru === h.id_guru);
+              return `[${h.waktu}] ${h.kelompok} (${g ? g.nama_guru : h.id_guru})`;
+            }).join(" | "));
+          });
+          lines.push(line.map(csvCell).join(","));
+        });
       }
 
       const bom = "\uFEFF";
@@ -664,6 +729,52 @@
       a.download = `jadwaluna-${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       notify("Spreadsheet CSV berhasil diekspor.");
+    }
+
+    function renderHalaqohDayChips(selected = []) {
+      const set = new Set(parseAvoidDays(selected).map(d => d.toLowerCase()));
+      hDayChips.innerHTML = DAYS.map(d => `<label class="day-chip ${set.has(d.toLowerCase()) ? "active" : ""}"><input type="checkbox" name="hDay" value="${d}" ${set.has(d.toLowerCase()) ? "checked" : ""} onchange="this.parentElement.classList.toggle('active', this.checked)" />${d}</label>`).join("");
+    }
+    function getSelectedHalaqohDays() { return [...document.querySelectorAll('input[name="hDay"]:checked')].map(el => el.value); }
+    function applyHalaqohDefaultTime() {
+      if (!hId.value) hWaktu.value = SESI_META[hSesi.value]?.defaultTime || "";
+    }
+    function resetHalaqohForm() {
+      halaqohForm.reset();
+      hId.value = "";
+      hSesi.value = "Subuh";
+      hWaktu.value = SESI_META.Subuh.defaultTime;
+      halaqohFormTitle.textContent = "Jadwal Tetap Halaqoh & Muroja'ah";
+      renderHalaqohDayChips(DAYS);
+    }
+    function saveHalaqoh(e) {
+      e.preventDefault();
+      const days = getSelectedHalaqohDays();
+      if (!days.length) { notify("Pilih minimal 1 hari untuk halaqoh/muroja'ah."); return; }
+      const id = hId.value || ("h_" + Date.now().toString(36));
+      const row = {
+        id,
+        kelompok: hKelompok.value.trim(),
+        sesi: hSesi.value,
+        waktu: hWaktu.value.trim(),
+        id_guru: hGuru.value,
+        hari: days
+      };
+      const i = state.halaqoh.findIndex(x => x.id === id);
+      if (i >= 0) state.halaqoh[i] = row; else state.halaqoh.push(row);
+      saveCache(true); render(); resetHalaqohForm(); notify("Sesi halaqoh/muroja'ah tersimpan.");
+    }
+    function editHalaqoh(id) {
+      const h = state.halaqoh.find(x => x.id === id);
+      if (!h) return;
+      halaqohFormTitle.textContent = "Edit Sesi · " + h.kelompok;
+      hId.value = h.id; hKelompok.value = h.kelompok; hSesi.value = h.sesi; hWaktu.value = h.waktu; hGuru.value = h.id_guru;
+      renderHalaqohDayChips(h.hari);
+      document.querySelector('[data-tab="halaqoh"]').click();
+    }
+    function deleteHalaqoh(id) {
+      state.halaqoh = state.halaqoh.filter(x => x.id !== id);
+      saveCache(true); render(); notify("Sesi dihapus.");
     }
 
     function renderDayConfig() {
@@ -689,46 +800,21 @@
       }).join("");
     }
 
-    function toggleDayActive(day, active) {
-      state.dayConfig[day].active = active;
-      saveCache(true);
-      render();
-    }
-
+    function toggleDayActive(day, active) { state.dayConfig[day].active = active; saveCache(true); render(); }
     function updateDayCount(day, countVal) {
       const c = Math.max(0, Math.min(20, Number(countVal) || 0));
       const oldTimes = state.dayConfig[day].times || [];
       state.dayConfig[day].count = c;
       state.dayConfig[day].times = Array.from({ length: c }, (_, i) => oldTimes[i] || DEFAULT_TIMES[i] || `${String(7 + i).padStart(2, "0")}:00 - ${String(8 + i).padStart(2, "0")}:00`);
-      saveCache(true);
-      render();
+      saveCache(true); render();
     }
-
-    function updateDayTime(day, idx, val) {
-      state.dayConfig[day].times[idx] = val.trim();
-      saveCache(true);
-      renderJadwal();
-    }
-
+    function updateDayTime(day, idx, val) { state.dayConfig[day].times[idx] = val.trim(); saveCache(true); renderJadwal(); }
     function copyMondayTimesToAll() {
-      const src = state.dayConfig["Senin"];
-      if (!src) return;
-      DAYS.forEach(d => {
-        if (d === "Senin") return;
-        state.dayConfig[d].count = src.count;
-        state.dayConfig[d].times = src.times.slice();
-      });
-      saveCache(true);
-      render();
-      notify("Waktu JPL Senin disalin ke semua hari.");
+      const src = state.dayConfig["Senin"]; if (!src) return;
+      DAYS.forEach(d => { if (d !== "Senin") { state.dayConfig[d].count = src.count; state.dayConfig[d].times = src.times.slice(); } });
+      saveCache(true); render(); notify("Waktu JPL Senin disalin ke semua hari.");
     }
-
-    function resetDefaultTimes() {
-      state.dayConfig = defaultDayConfig(8);
-      saveCache(true);
-      render();
-      notify("Waktu JPL direset ke bawaan.");
-    }
+    function resetDefaultTimes() { state.dayConfig = defaultDayConfig(8); saveCache(true); render(); notify("Waktu JPL direset ke bawaan."); }
 
     function renderKelasChips(selected = []) {
       const set = new Set(parseClassList(selected));
@@ -743,10 +829,7 @@
     }
     function getSelectedKelas() { return [...document.querySelectorAll('input[name="guruKelas"]:checked')].map(el => el.value); }
     function setAllKelasChips(checked) {
-      document.querySelectorAll('input[name="guruKelas"]').forEach(el => {
-        el.checked = checked;
-        el.parentElement.classList.toggle("active", checked);
-      });
+      document.querySelectorAll('input[name="guruKelas"]').forEach(el => { el.checked = checked; el.parentElement.classList.toggle("active", checked); });
     }
 
     function renderAvoidChips(selected = []) {
@@ -772,6 +855,7 @@
         const remoteState = normalizeState({
           periodsPerDay: localBackup.periodsPerDay,
           dayConfig: localBackup.dayConfig,
+          halaqoh: localBackup.halaqoh,
           guru: g.data || [],
           kelas: k.data || [],
           kebutuhan: b.data || [],
@@ -799,9 +883,7 @@
     async function upsertWithFallback(table, rows, primaryConflict, fallbackConflict) {
       if (!rows.length) return;
       let res = await sb.from(table).upsert(rows, { onConflict: primaryConflict });
-      if (res.error && fallbackConflict) {
-        res = await sb.from(table).upsert(rows, { onConflict: fallbackConflict });
-      }
+      if (res.error && fallbackConflict) res = await sb.from(table).upsert(rows, { onConflict: fallbackConflict });
       if (res.error) throw new Error(`${table}: ${res.error.message}`);
     }
 
@@ -812,24 +894,16 @@
       try {
         if (state.guru.length) {
           const guruRows = state.guru.map(({ max_jam_pekan, ...g }) => ({
-            ...g,
-            user_id: uid,
+            ...g, user_id: uid,
             mapel: parseSubjects(g.mapel).join(", "),
             hari_hindari: parseAvoidDays(g.hari_hindari).join(", "),
             kelas_diampu: parseClassList(g.kelas_diampu).join(", ")
           }));
           await upsertWithFallback("guru", guruRows, "user_id,id_guru", "id_guru");
         }
-        if (state.kelas.length) {
-          await upsertWithFallback("kelas", state.kelas.map(k => ({ ...k, user_id: uid })), "user_id,id_kelas", "id_kelas");
-        }
+        if (state.kelas.length) await upsertWithFallback("kelas", state.kelas.map(k => ({ ...k, user_id: uid })), "user_id,id_kelas", "id_kelas");
         if (state.kebutuhan.length) {
-          await upsertWithFallback(
-            "kebutuhan_jam",
-            state.kebutuhan.map(({ id_kelas, mapel, jam_per_minggu }) => ({ user_id: uid, id_kelas, mapel, jam_per_minggu })),
-            "user_id,id_kelas,mapel",
-            "id_kelas,mapel"
-          );
+          await upsertWithFallback("kebutuhan_jam", state.kebutuhan.map(({ id_kelas, mapel, jam_per_minggu }) => ({ user_id: uid, id_kelas, mapel, jam_per_minggu })), "user_id,id_kelas,mapel", "id_kelas,mapel");
         }
         const { error: delErr } = await sb.from("jadwal").delete().eq("user_id", uid);
         if (delErr) throw new Error(`jadwal (hapus): ${delErr.message}`);
@@ -854,13 +928,10 @@
       e.preventDefault();
       const maxPekanVal = gMaxPekan.value ? Math.max(1, Number(gMaxPekan.value)) : null;
       const row = {
-        id_guru: gId.value.trim(),
-        nama_guru: gNama.value.trim(),
+        id_guru: gId.value.trim(), nama_guru: gNama.value.trim(),
         mapel: parseSubjects(gMapel.value).join(", "),
         max_jam_hari: Math.max(1, Number(gMax.value) || 6),
-        max_jam_pekan: maxPekanVal,
-        kelas_diampu: getSelectedKelas(),
-        hari_hindari: getSelectedAvoidDays()
+        max_jam_pekan: maxPekanVal, kelas_diampu: getSelectedKelas(), hari_hindari: getSelectedAvoidDays()
       };
       saveWeeklyLimit(row.id_guru, maxPekanVal);
       const i = state.guru.findIndex(x => x.id_guru === row.id_guru);
@@ -868,20 +939,13 @@
       saveCache(true); render(); resetGuruForm(); notify("Guru otomatis tersimpan.");
     }
     function editGuru(id) {
-      const g = state.guru.find(x => x.id_guru === id);
-      if (!g) return;
+      const g = state.guru.find(x => x.id_guru === id); if (!g) return;
       guruFormTitle.textContent = "Edit Guru · " + g.id_guru;
       gId.value = g.id_guru; gNama.value = g.nama_guru; gMapel.value = g.mapel;
       gMax.value = g.max_jam_hari; gMaxPekan.value = g.max_jam_pekan || "";
-      renderKelasChips(g.kelas_diampu);
-      renderAvoidChips(g.hari_hindari);
+      renderKelasChips(g.kelas_diampu); renderAvoidChips(g.hari_hindari);
     }
-    function resetGuruForm() {
-      guruForm.reset(); gMax.value = 6; gMaxPekan.value = "";
-      guruFormTitle.textContent = "Tambah Guru";
-      renderKelasChips([]);
-      renderAvoidChips([]);
-    }
+    function resetGuruForm() { guruForm.reset(); gMax.value = 6; gMaxPekan.value = ""; guruFormTitle.textContent = "Tambah Guru"; renderKelasChips([]); renderAvoidChips([]); }
     async function deleteGuru(id) { saveWeeklyLimit(id, null); state.guru = state.guru.filter(x => x.id_guru !== id); saveCache(true); render(); notify("Guru dihapus."); }
 
     async function saveKelas(e) { e.preventDefault(); const row = { id_kelas: kId.value.trim(), nama_kelas: kNama.value.trim(), tingkat: kTingkat.value.trim() }; const i = state.kelas.findIndex(x => x.id_kelas === row.id_kelas); if (i >= 0) state.kelas[i] = row; else state.kelas.push(row); saveCache(true); render(); resetKelasForm(); notify("Kelas otomatis tersimpan."); }
@@ -938,28 +1002,45 @@
       const classMap = Object.fromEntries(state.kelas.map(k => [k.id_kelas, k.nama_kelas]));
       const out = [];
       Object.keys(grid).forEach(kId => { for (let d = 0; d < DAYS.length; d++) for (let p = 0; p < maxP; p++) { const cell = grid[kId][d][p]; if (cell) out.push({ hari: DAYS[d], jam_ke: p + 1, id_kelas: kId, nama_kelas: classMap[kId] || kId, mapel: cell.mapel, id_guru: cell.g.id_guru, nama_guru: cell.g.nama_guru }); } });
-      state.jadwal = out; saveCache(true); render(); notify(`Tersusun ${out.length} JP & otomatis tersimpan.`);
+      state.jadwal = out; saveCache(true); render(); notify(`Tersusun ${out.length} JP kelas (halaqoh tetap).`);
     }
 
     function render() {
       const totalWeeklySlots = getTotalWeeklySlots();
       const activeDayCount = DAYS.filter(d => state.dayConfig[d]?.active).length || 1;
       const totalNeed = state.kebutuhan.reduce((a, b) => a + (Number(b.jam_per_minggu) || 0), 0);
-      kpiGuru.textContent = state.guru.length; kpiGuruSub.textContent = `${state.jadwal.length} JP terjadwal`;
-      kpiKelas.textContent = state.kelas.length; kpiJP.textContent = totalNeed; kpiRataHari.textContent = `${(totalNeed / activeDayCount).toFixed(1)} JP/hari`;
-      kpiJadwal.textContent = state.jadwal.length; kpiSlotHari.textContent = `${totalWeeklySlots} slot/pekan (${activeDayCount} hari)`;
+      const halaqohCount = state.halaqoh.reduce((a, h) => a + (h.hari?.length || 0), 0);
+      kpiGuru.textContent = state.guru.length;
+      kpiGuruSub.textContent = `${state.jadwal.length} JP kelas + ${halaqohCount} halaqoh`;
+      kpiKelas.textContent = state.kelas.length;
+      kpiHalaqohSub.textContent = `${state.halaqoh.length} kelompok halaqoh`;
+      kpiJP.textContent = totalNeed;
+      kpiRataHari.textContent = `${(totalNeed / activeDayCount).toFixed(1)} JP/hari`;
+      kpiJadwal.textContent = state.jadwal.length + halaqohCount;
+      kpiSlotHari.textContent = `${totalWeeklySlots} slot reguler/pekan`;
 
       const selectedKelasNow = getSelectedKelas();
       renderKelasChips(selectedKelasNow);
       renderDayConfig();
 
+      const guruMap = Object.fromEntries(state.guru.map(g => [g.id_guru, g.nama_guru]));
+      hGuru.innerHTML = state.guru.map(g => `<option value="${esc(g.id_guru)}">${esc(g.nama_guru)} (${esc(g.id_guru)})</option>`).join("") || `<option value="">Belum ada guru</option>`;
+      halaqohBody.innerHTML = state.halaqoh.map(h => `<tr>
+        <td><strong>${esc(h.kelompok)}</strong></td>
+        <td><span class="badge badge-gold">${esc(SESI_META[h.sesi]?.label || h.sesi)}</span></td>
+        <td>${esc(h.waktu)}</td>
+        <td>${esc(guruMap[h.id_guru] || h.id_guru || "—")}</td>
+        <td>${(h.hari || []).map(d => `<span class="chip-mini">${esc(d)}</span>`).join("")}</td>
+        <td class="row-actions"><button class="btn btn-outline btn-sm" onclick="editHalaqoh('${esc(h.id)}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteHalaqoh('${esc(h.id)}')">Hapus</button></td>
+      </tr>`).join("") || `<tr><td colspan="6" style="text-align:center;color:#94a39e;">Belum ada sesi halaqoh/muroja'ah.</td></tr>`;
+
       const classMap = Object.fromEntries(state.kelas.map(k => [k.id_kelas, k.nama_kelas]));
-      const cnt = {}; state.jadwal.forEach(r => { cnt[r.id_guru] = (cnt[r.id_guru] || 0) + 1; });
+      const cnt = {};
+      state.jadwal.forEach(r => { cnt[r.id_guru] = (cnt[r.id_guru] || 0) + 1; });
+      state.halaqoh.forEach(h => { cnt[h.id_guru] = (cnt[h.id_guru] || 0) + (h.hari?.length || 0); });
       guruBody.innerHTML = state.guru.map(g => {
         const kelasList = parseClassList(g.kelas_diampu);
-        const kelasHtml = kelasList.length
-          ? kelasList.map(c => `<span class="chip-kelas">${esc(classMap[c] || c)}</span>`).join("")
-          : `<span class="chip-mini">Semua Kelas</span>`;
+        const kelasHtml = kelasList.length ? kelasList.map(c => `<span class="chip-kelas">${esc(classMap[c] || c)}</span>`).join("") : `<span class="chip-mini">Semua Kelas</span>`;
         return `<tr><td><span class="badge">${esc(g.id_guru)}</span></td><td><strong>${esc(g.nama_guru)}</strong></td><td>${parseSubjects(g.mapel).map(s => `<span class="chip-mapel">${esc(s)}</span>`).join("") || "—"}</td><td>${kelasHtml}</td><td>${esc(g.max_jam_hari)} JP</td><td>${g.max_jam_pekan ? `${esc(g.max_jam_pekan)} JP` : "—"}</td><td>${parseAvoidDays(g.hari_hindari).map(d => `<span class="chip-mini">${esc(d)}</span>`).join("") || "—"}</td><td>${cnt[g.id_guru] || 0} JP</td><td class="row-actions"><button class="btn btn-outline btn-sm" onclick="editGuru('${esc(g.id_guru)}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteGuru('${esc(g.id_guru)}')">Hapus</button></td></tr>`;
       }).join("") || `<tr><td colspan="9" style="text-align:center;color:#94a39e;">Belum ada data guru.</td></tr>`;
 
@@ -981,11 +1062,15 @@
     function renderJadwal() {
       const fk = filterKelas.value, fg = filterGuru.value;
       const rows = state.jadwal.filter(r => (!fk || r.id_kelas === fk) && (!fg || r.id_guru === fg));
+      const hRows = state.halaqoh.filter(h => !fg || h.id_guru === fg);
+      const guruMap = Object.fromEntries(state.guru.map(g => [g.id_guru, g.nama_guru]));
       const map = {}, dayCount = Object.fromEntries(DAYS.map(d => [d, 0]));
       const maxPeriod = getMaxPeriods();
       rows.forEach(r => { (map[`${r.hari}__${r.jam_ke}`] = map[`${r.hari}__${r.jam_ke}`] || []).push(r); if (dayCount[r.hari] !== undefined) dayCount[r.hari]++; });
+      if (!fk) hRows.forEach(h => (h.hari || []).forEach(d => { if (dayCount[d] !== undefined) dayCount[d]++; }));
       const weekTotal = Object.values(dayCount).reduce((a, b) => a + b, 0);
       recapGrid.innerHTML = DAYS.map(d => `<div class="recap-item"><div>${d}</div><div class="recap-num">${dayCount[d]}</div></div>`).join("") + `<div class="recap-item total"><div>Total Pekan</div><div class="recap-num">${weekTotal}</div></div>`;
+
       let tbl = `<table><thead><tr><th>Jam</th>${DAYS.map(d => {
         const cfg = state.dayConfig[d];
         return `<th>${d} (${dayCount[d]}/${cfg?.active ? cfg.count : 0})</th>`;
@@ -994,10 +1079,7 @@
         tbl += `<tr><td><strong>Jam ${p}</strong></td>`;
         DAYS.forEach(d => {
           const cfg = state.dayConfig[d];
-          if (!cfg || !cfg.active || p > cfg.count) {
-            tbl += `<td style="background:#f1f5f2;color:#94a39e;text-align:center;">—</td>`;
-            return;
-          }
+          if (!cfg || !cfg.active || p > cfg.count) { tbl += `<td style="background:#f1f5f2;color:#94a39e;text-align:center;">—</td>`; return; }
           const timeStr = cfg.times[p - 1] || "";
           const timeHtml = timeStr ? `<div class="time-badge">${esc(timeStr)}</div>` : "";
           const list = map[`${d}__${p}`] || [];
@@ -1005,12 +1087,26 @@
         });
         tbl += "</tr>";
       }
+
+      if (!fk && hRows.length) {
+        ["Subuh", "Maghrib", "Isya"].forEach(sesi => {
+          const matchesAny = hRows.some(h => h.sesi === sesi);
+          if (!matchesAny) return;
+          tbl += `<tr><td><strong>${esc(sesi)}</strong><div style="font-size:10.5px;color:var(--ink-muted);">Tetap</div></td>`;
+          DAYS.forEach(d => {
+            const list = hRows.filter(h => h.sesi === sesi && (h.hari || []).includes(d));
+            tbl += `<td>${list.length ? list.map(h => `<div class="slot fixed-slot"><div class="time-badge">${esc(h.waktu)}</div><div class="slot-title">${esc(h.kelompok)}</div><div class="slot-sub">${esc(guruMap[h.id_guru] || h.id_guru)}</div></div>`).join("") : "—"}</td>`;
+          });
+          tbl += "</tr>";
+        });
+      }
       jadwalDesktop.innerHTML = tbl + "</tbody></table>";
     }
 
     function renderRekapGuru() {
       const per = {}; state.guru.forEach(g => { per[g.id_guru] = { nama: g.nama_guru, mapel: parseSubjects(g.mapel).join(", "), days: Object.fromEntries(DAYS.map(d => [d, 0])), total: 0 }; });
       state.jadwal.forEach(r => { if (!per[r.id_guru]) per[r.id_guru] = { nama: r.nama_guru, mapel: r.mapel, days: Object.fromEntries(DAYS.map(d => [d, 0])), total: 0 }; if (per[r.id_guru].days[r.hari] !== undefined) per[r.id_guru].days[r.hari]++; per[r.id_guru].total++; });
+      state.halaqoh.forEach(h => { if (!per[h.id_guru]) return; (h.hari || []).forEach(d => { if (per[h.id_guru].days[d] !== undefined) { per[h.id_guru].days[d]++; per[h.id_guru].total++; } }); });
       rekapGuruBody.innerHTML = Object.values(per).map(row => `<tr><td><strong>${esc(row.nama)}</strong></td><td>${esc(row.mapel)}</td>${DAYS.map(d => `<td>${row.days[d]}</td>`).join("")}<td><span class="badge">${row.total} JP</span></td></tr>`).join("") || `<tr><td colspan="9" style="text-align:center;color:#94a39e;">Belum ada rekap.</td></tr>`;
     }
 
@@ -1027,7 +1123,7 @@
     }
 
     (async () => {
-      renderKop(); renderKelasChips([]); renderAvoidChips([]);
+      renderKop(); renderKelasChips([]); renderAvoidChips([]); renderHalaqohDayChips(DAYS);
       const { data } = await sb.auth.getSession();
       if (data?.session?.user) await applySession(data.session.user, false);
       else { render(); setSync(false, "Perlu Masuk"); }
